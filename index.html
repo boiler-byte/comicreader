@@ -1,335 +1,651 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Panel — Comic Reader</title>
+<meta name="theme-color" content="#101113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>Comic Reader</title>
 <style>
-:root{--bg:#0b0c10;--sidebar:#0f1015;--surface:#15161c;--surface2:#1c1e25;--raised:#22242d;--line:#292b34;--line2:#363943;--text:#f1f0ef;--muted:#858994;--dim:#60646f;--accent:#a6a2e8;--accent2:#d1b3dc;--green:#89b9a0;--orange:#cdb08f;--red:#d99090;--radius:17px;--shadow:0 22px 70px rgba(0,0,0,.38)}
-*{box-sizing:border-box}html{height:100%;background:var(--bg)}body{height:100%;margin:0;color:var(--text);background:var(--bg);font:14px/1.5 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}::selection{background:#7771b2;color:white}a{color:inherit}svg{display:block;flex:none}.ico{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}.ico.small{width:16px;height:16px}.ico.lg{width:22px;height:22px}.hidden,[hidden]{display:none!important}
-.shell{display:flex;min-height:100dvh}.sidebar{position:sticky;top:0;height:100dvh;flex:0 0 246px;border-right:1px solid var(--line);background:var(--sidebar);display:flex;flex-direction:column;padding:28px 16px 19px;z-index:10}.brand{display:flex;align-items:center;gap:11px;margin:4px 12px 49px;cursor:pointer}.brand-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #665e90;border-radius:10px;background:linear-gradient(135deg,#7774ad,#29283f);box-shadow:0 8px 25px #7463ba19}.brand-icon svg{width:20px;height:20px}.brand strong{font-size:18px;letter-spacing:-.8px;font-weight:750}.brand em{font-style:normal;color:var(--accent)}.brand-sub{font-size:9px;letter-spacing:2.5px;color:#858694;text-transform:uppercase;line-height:1.2;margin-top:1px}.side-label{padding:0 14px;margin-bottom:13px;color:#595d69;text-transform:uppercase;font-size:10px;font-weight:750;letter-spacing:1.9px}.side-nav{display:flex;flex-direction:column;gap:5px}.side-button{width:100%;display:flex;align-items:center;gap:12px;border:1px solid transparent;background:transparent;color:#9497a2;text-align:left;padding:11px 14px;border-radius:11px;transition:.16s ease}.side-button:hover{color:var(--text);background:#ffffff08}.side-button.active{background:#a6a2e817;color:#d8d5ff;border-color:#b4b0ff18}.side-button .side-count{margin-left:auto;color:#8b87c5;background:#948dd420;padding:1px 7px;border-radius:7px;font-size:11px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}.side-note{margin:18px 13px 0;color:#676a77;font-size:11px;line-height:1.65}.side-note strong{color:#a5a6b0;font-weight:500}
-.workspace{min-width:0;flex:1}.app-header{height:82px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(24px,4.6vw,78px);border-bottom:1px solid #22242b;gap:18px}.crumb{display:flex;align-items:center;gap:11px;color:#6e7280;min-width:0;font-size:13px}.crumb button{color:#7e8290;border:none;background:none;padding:4px 0}.crumb .active-crumb{color:#e4e4e8;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.header-actions{display:flex;align-items:center;gap:10px}.icon-button{display:inline-grid;place-items:center;width:37px;height:37px;border:1px solid var(--line);background:var(--surface);border-radius:10px;color:#b6b9c3;transition:.15s ease}.icon-button:hover{border-color:#545761;background:var(--surface2);color:#fff}.icon-button.plain{background:transparent;border-color:transparent}.primary-button,.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;border-radius:10px;padding:0 16px;white-space:nowrap;font-weight:650;font-size:13px;transition:background .15s,border-color .15s,transform .15s}.primary-button{background:#ada7e9;border:1px solid #bdb7ff;color:#1e1c34}.primary-button:hover{background:#c2bcf7;transform:translateY(-1px)}.secondary-button{border:1px solid var(--line2);background:#1c1d24;color:#d5d5da}.secondary-button:hover{background:#272932}.danger-button{border:1px solid #753c42;background:#48272d;color:#f2b4b9}.danger-button:hover{background:#673239}.content{max-width:1510px;padding:48px clamp(24px,4.6vw,78px) 80px;margin:0 auto}.eyebrow{color:var(--accent);font-size:10px;letter-spacing:2.7px;text-transform:uppercase;font-weight:800}.page-title{font-size:clamp(32px,3.8vw,51px);line-height:1.12;font-weight:740;letter-spacing:-2.2px;margin:13px 0 11px}.page-desc{color:var(--muted);margin:0;max-width:610px;font-size:14px;line-height:1.75}.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.page-heading-actions{display:flex;gap:9px;align-items:center;margin-top:15px}.stat-strip{margin:38px 0 43px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#111218}.stat{min-height:112px;padding:22px 27px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}.stat:last-child{border-right:0}.stat-label{color:#888b97;font-size:11px;letter-spacing:.3px}.stat-val{font-size:26px;letter-spacing:-1px;font-weight:680;margin-top:8px;line-height:1}.stat-foot{font-size:10px;color:#707380;margin-top:8px}.section-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:21px}.section-title{font-size:16px;font-weight:680;letter-spacing:-.3px}.section-tools{display:flex;gap:9px;align-items:center}.search-field{display:flex;align-items:center;gap:9px;background:#15161b;border:1px solid var(--line);border-radius:10px;padding:0 12px;height:38px;color:#767a87;min-width:195px}.search-field:focus-within{border-color:#7973b5}.search-field input{background:transparent;color:#e7e7ed;outline:none;border:0;min-width:0;width:100%;font-size:12px}.search-field input::placeholder{color:#686b75}.select-small{background:#15161b;border:1px solid var(--line);border-radius:10px;color:#c5c6cf;padding:0 11px;height:38px;font-size:12px;outline:none}.series-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px}.series-card{min-width:0;border:1px solid #2b2d36;border-radius:15px;overflow:hidden;background:var(--surface);transition:transform .2s,border-color .2s,box-shadow .2s;cursor:pointer}.series-card:hover{transform:translateY(-4px);border-color:#69657d;box-shadow:0 18px 40px #0000004b}.cover{height:clamp(210px,24vw,280px);position:relative;overflow:hidden;background:#252330}.cover::before{content:"";position:absolute;inset:-35%;background:radial-gradient(ellipse at 30% 24%,var(--glow,#7a76b1) 0,transparent 49%),linear-gradient(155deg,transparent 38%,#ffffff0b 40%,transparent 44%);opacity:.55;transform:rotate(-9deg)}.cover:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff16;pointer-events:none}.cover-design{position:absolute;bottom:22px;left:25px;right:25px;font-weight:780;font-size:clamp(32px,4.2vw,59px);line-height:.85;letter-spacing:-4px;word-break:break-word;text-shadow:0 10px 25px #0005;max-height:125px;overflow:hidden;color:#ffffff9b}.cover-mark{position:absolute;top:24px;left:25px;font-size:10px;letter-spacing:2px;color:#ffffff88}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}.cover-badge{position:absolute;right:12px;top:12px;background:#0b0c10cd;color:#d5d6df;border:1px solid #ffffff16;font-size:10px;padding:5px 9px;border-radius:7px;backdrop-filter:blur(9px)}.card-body{padding:19px 18px 20px}.card-name{font-size:15px;letter-spacing:-.3px;font-weight:675;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-sub{margin-top:5px;color:#898c97;font-size:12px}.progress-meta{margin-top:20px;display:flex;justify-content:space-between;font-size:11px;color:#8a8d98}.progress-meta b{color:#c7c5ec;font-weight:650}.progress-track{margin-top:9px;height:4px;border-radius:100px;overflow:hidden;background:#333540}.progress-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#7e7caf,#b6a4de);transition:width .3s}.add-card{border:1px dashed #40414c;border-radius:15px;min-height:350px;background:#15161b55;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#d1cfe0;cursor:pointer;transition:background .2s,border-color .2s}.add-card:hover{background:#23212b;border-color:#a19bce}.add-symbol{width:54px;height:54px;display:grid;place-items:center;border:1px solid #41414e;border-radius:50%;margin-bottom:11px}.add-symbol .ico{width:22px;height:22px}.add-card small{color:#888994}.notice{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #5b503c;background:#312b201f;color:#c4b498;border-radius:12px;margin-bottom:25px;font-size:12px}.notice .ico{color:#c6b28c}.notice-text{flex:1}.notice button{border:1px solid #6d5b42;background:#51422b2d;color:#e0ccad;border-radius:8px;padding:7px 10px}.empty-state{padding:70px 35px;border:1px dashed #343640;border-radius:17px;text-align:center;background:#111217;display:flex;align-items:center;flex-direction:column;justify-content:center}.empty-art{width:90px;height:100px;border:1px solid #494759;border-radius:13px;display:grid;place-items:center;transform:rotate(-6deg);box-shadow:12px 12px 0 -1px #1b1b25,12px 12px 0 0 #42414f;color:#a9a2df;margin-bottom:30px;background:linear-gradient(140deg,#282639,#17171e)}.empty-art svg{width:40px;height:40px}.empty-title{font-size:21px;font-weight:670;letter-spacing:-.6px}.empty-sub{margin:8px auto 22px;max-width:470px;color:#888b96;font-size:13px;line-height:1.8}.empty-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.muted{color:var(--muted)}.detail-hero{display:grid;grid-template-columns:minmax(165px,215px) 1fr;gap:35px;align-items:center;max-width:900px;margin:0 0 37px}.detail-cover{height:288px;border-radius:14px;border:1px solid #41404e;overflow:hidden;box-shadow:var(--shadow)}.detail-cover .cover-design{font-size:50px}.detail-hero .page-title{margin-bottom:14px}.detail-stats{display:flex;align-items:center;gap:20px;color:#92949e;font-size:12px;flex-wrap:wrap;margin-top:25px}.detail-stats span{display:inline-flex;align-items:center;gap:7px}.detail-stats svg{color:#aaa6d5}.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}.detail-progress{max-width:660px;margin-top:27px}.detail-progress .progress-track{height:6px}.issue-list{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#111217}.issue-row{display:grid;grid-template-columns:51px minmax(0,1fr) 118px 120px 105px;align-items:center;gap:16px;padding:17px 19px;border-bottom:1px solid #292b33;transition:background .14s}.issue-row:last-child{border-bottom:0}.issue-row:hover{background:#1a1b22}.issue-index{height:43px;width:43px;display:grid;place-items:center;background:#202129;border:1px solid #34353e;border-radius:10px;color:#85889a;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.issue-row.read .issue-index{background:#24352f;border-color:#365547;color:#9ac2a9}.issue-title{font-size:13px;font-weight:610;color:#e8e8ed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.issue-info{font-size:11px;color:#737783;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill{border:1px solid #373943;border-radius:8px;padding:5px 8px;display:inline-flex;align-items:center;gap:5px;max-width:max-content;font-size:10px;color:#a3a5af;background:#24252c}.pill.read{color:#9fcab1;background:#22362b;border-color:#3a5a48}.pill.reading{color:#cdc2ed;background:#332f45;border-color:#544968}.pill.missing{color:#c8ae89;background:#352c23;border-color:#564736}.issue-progress{font-size:11px;color:#a6a6b0}.issue-progress small{display:block;margin-top:5px;color:#757884}.issue-progress .progress-track{margin-top:8px}.row-actions{display:flex;gap:7px;justify-content:flex-end}.row-actions .icon-button{height:35px;width:35px}.issue-open{border:1px solid #504c6b;background:#262338;color:#dad3ff;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:620;white-space:nowrap}.issue-open:hover{background:#38324f}.inline-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.inline-actions h3{font-size:16px;font-weight:650;margin:0}.inline-actions small{font-size:11px;color:#848693}.detail-noissues{padding:55px 20px;text-align:center;color:#9294a1}.detail-noissues strong{color:#dfdde3;display:block;font-size:17px;margin-bottom:7px}.detail-noissues .ico{width:36px;height:36px;margin:0 auto 14px;color:#7f79ae}
-.dialog{width:min(520px,calc(100vw - 26px));max-height:min(91dvh,900px);overflow:auto;border:1px solid #454652;border-radius:18px;background:#1b1c23;color:var(--text);box-shadow:0 24px 90px #000a;padding:0}.dialog::backdrop{background:#050509c9;backdrop-filter:blur(6px)}.dialog-header{padding:24px 26px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.dialog-header h2{font-size:23px;letter-spacing:-.8px;margin:5px 0 3px}.dialog-header p{font-size:12px;color:#878a98;line-height:1.6;margin:0}.dialog-body{padding:25px 26px 28px}.field{display:flex;flex-direction:column;gap:8px;margin-bottom:21px}.field-label{font-size:12px;color:#c7c7d2;font-weight:640}.field-help{color:#727784;font-size:11px}.field-input{height:43px;width:100%;padding:0 13px;color:#e8e7ef;background:#101117;border:1px solid #383a45;border-radius:9px;outline:none}.field-input:focus{border-color:#938bc4}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:13px}.upload-zone{border:1px dashed #525064;border-radius:12px;padding:24px;text-align:center;color:#9896aa;background:#181720;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}.upload-zone:hover{border-color:#a19bd9;background:#21202a}.upload-zone strong{color:#dddbe9;font-weight:630;font-size:12px}.upload-zone .ico{width:26px;height:26px;color:#b9b1ef;margin-bottom:4px}.upload-info{font-size:11px;color:#a7a5b7;margin:10px 0 0}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:26px}.hint{padding:11px 13px;background:#262634;border:1px solid #45445c;border-radius:9px;font-size:11px;color:#b9b5d7;line-height:1.65}.dialog-section-title{font-size:12px;font-weight:700;color:#c1c1cc;margin:24px 0 12px}.option-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border-top:1px solid #34353f;padding:16px 0}.option-row:first-child{border-top:0}.option-row b{display:block;font-size:12px;color:#dddde3}.option-row small{display:block;color:#858893;font-size:11px;margin-top:4px}.switch{appearance:none;width:36px;height:21px;border-radius:20px;background:#3e414c;position:relative;cursor:pointer;transition:.15s}.switch::after{content:"";width:15px;height:15px;position:absolute;left:3px;top:3px;background:#d2d3da;border-radius:50%;transition:.15s}.switch:checked{background:#7771ac}.switch:checked::after{left:18px;background:#fff}.import-filelist{max-height:140px;overflow:auto;margin-bottom:18px;color:#aaa9b7;font-size:11px;padding:9px 12px;background:#101116;border:1px solid #363743;border-radius:9px}.import-filelist div{padding:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.import-filelist .ico{display:inline-block;vertical-align:middle;margin-right:7px}.issue-stat-box{margin-top:12px;padding:13px;border:1px solid #3b3b49;border-radius:10px;background:#14151c;max-height:265px;overflow:auto}.issue-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:9px}.issue-stat-kpi{background:#22232e;padding:10px;border-radius:8px}.issue-stat-kpi b{font-size:15px;display:block}.issue-stat-kpi small{font-size:10px;color:#9496a1}.issue-stat-line{display:flex;justify-content:space-between;gap:12px;font-size:11px;border-top:1px solid #30313b;padding:8px 3px}.issue-stat-line span:last-child{color:#aaa7c5;font-variant-numeric:tabular-nums}
-#busyOverlay{position:fixed;inset:0;background:#090a0dc4;z-index:190;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(7px)}.busy-card{background:#202129;border:1px solid #484755;box-shadow:var(--shadow);border-radius:17px;padding:32px;text-align:center;min-width:285px}.spinner{width:29px;height:29px;border:2px solid #504b67;border-top-color:#c4bdf0;border-radius:100%;animation:spin .85s linear infinite;margin:0 auto 17px}@keyframes spin{to{transform:rotate(360deg)}}#busyTitle{font-size:14px;font-weight:670}#busySub{font-size:11px;color:#9b9cac;margin-top:7px}.toast-area{position:fixed;right:23px;bottom:22px;z-index:250;display:flex;flex-direction:column;gap:8px;max-width:370px;pointer-events:none}.toast{background:#282932;border:1px solid #51515e;border-radius:11px;padding:12px 16px;box-shadow:0 15px 40px #0007;color:#ecebf1;font-size:12px;line-height:1.6;animation:enter .22s ease}.toast.error{border-color:#814a4a;color:#f6c1c1}.toast.success{border-color:#496e5d;color:#b8d4c5}@keyframes enter{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}#dropOverlay{position:fixed;inset:13px;z-index:180;pointer-events:none;border:2px dashed #b3a9f5;border-radius:18px;background:#12121cea;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px)}.drop-box{text-align:center}.drop-box .ico{height:54px;width:54px;color:#aca4e5;margin:0 auto 20px}.drop-box strong{display:block;font-size:25px;letter-spacing:-.7px}.drop-box span{display:block;margin-top:8px;color:#a5a4b4}
-.viewer{position:fixed;inset:0;background:#070709;z-index:120;overflow:hidden;touch-action:none}.viewer-top{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#111115fa,#15151bdc);border-bottom:1px solid #393841ad;transition:transform .22s,opacity .22s;box-shadow:0 12px 32px #0004}.viewer-mainbar{min-height:68px;padding:10px 18px;display:flex;align-items:center;gap:11px}.viewer-mainbar .icon-button{border-color:#414049;background:#242329;color:#e7e4ed;flex:none}.viewer-title-group{min-width:0;flex:1;padding-left:7px}.viewer-series-name{color:#a1a0ae;font-size:10px;letter-spacing:.4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewer-issue-name{font-size:13px;font-weight:640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.viewer-nav{display:flex;align-items:center;gap:9px}.page-counter{font-size:12px;color:#d7d6df;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:67px;text-align:center}.viewer-divider{width:1px;height:27px;background:#3b3a42;margin:0 3px}.viewer-crop{display:inline-flex;align-items:center;gap:7px;border:1px solid #45444e;background:#26252c;color:#c0bdc9;border-radius:9px;padding:8px 12px;font-size:11px;white-space:nowrap}.viewer-crop.on{border-color:#8179b8;color:#d6d0ff;background:#403955}.viewer-progress{height:4px;background:#31313b;position:relative;cursor:pointer}.viewer-progress > div{height:100%;background:linear-gradient(90deg,#7873b5,#c9b1e6);transition:width .16s}.viewer-stage{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:94px 24px 23px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default;transition:padding .22s}.viewer.chrome-hidden .viewer-top{transform:translateY(-103%);opacity:0;pointer-events:none}.viewer.chrome-hidden .viewer-stage{padding:17px}.viewer-stage.zoomed{cursor:grab}.viewer-stage.dragging{cursor:grabbing}.viewer-page-frame{flex:none;position:relative;overflow:hidden;transform-origin:center;will-change:transform;box-shadow:0 6px 36px #0008;max-width:none;max-height:none;background:#1b1b20}.viewer-page-frame img{position:absolute;max-width:none!important;max-height:none!important;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}.viewer-loading{position:absolute;pointer-events:none;color:#b2afbc;font-size:12px;text-align:center}.viewer-loading .spinner{width:26px;height:26px}.viewer-helper{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);border-radius:20px;color:#ffffff83;background:#1b1b20cc;border:1px solid #ffffff16;font-size:11px;padding:7px 13px;white-space:nowrap;pointer-events:none;transition:opacity .2s}.viewer.chrome-hidden .viewer-helper{opacity:0}.viewer-bottom-nav{position:absolute;top:45%;bottom:25%;width:min(12%,75px);z-index:2;border:none;background:transparent;color:#eeeeee60;opacity:0;display:flex;align-items:center;justify-content:center;transition:opacity .16s}.viewer-bottom-nav:hover{opacity:1}.viewer-bottom-nav.prev{left:0}.viewer-bottom-nav.next{right:0}.viewer-bottom-nav .ico{width:32px;height:32px}.viewer.chrome-hidden .viewer-bottom-nav{display:none}
-@media(max-width:1120px){.sidebar{flex-basis:210px}.content{padding-left:34px;padding-right:34px}.app-header{padding-left:34px;padding-right:34px}.issue-row{grid-template-columns:45px minmax(0,1fr) 100px 95px 100px;gap:9px;padding:15px 12px}}
-@media(max-width:800px){.shell{display:block}.sidebar{height:65px;width:100%;position:sticky;top:0;flex-direction:row;align-items:center;padding:0 18px;gap:16px;border-right:none;border-bottom:1px solid var(--line)}.brand{margin:0 auto 0 0;gap:8px}.brand-icon{width:31px;height:31px}.brand strong{font-size:16px}.brand-sub,.side-label,.side-note,.side-bottom{display:none}.side-nav{flex-direction:row;gap:3px}.side-button{padding:8px;border-radius:9px}.side-button span.side-text,.side-count{display:none!important}.side-button .ico{width:18px;height:18px}.app-header{height:59px;padding:0 20px}.content{padding:30px 20px 65px}.stat{padding:20px 15px;min-height:95px}.stat-val{font-size:23px}.page-title{letter-spacing:-1.2px}.cover{height:235px}.issue-row{grid-template-columns:45px minmax(0,1fr) 95px 86px}.issue-progress{display:none}.detail-hero{grid-template-columns:160px 1fr;gap:21px}.detail-cover{height:218px}.viewer-mainbar{padding:8px;gap:6px}.viewer-title-group{padding-left:0}.viewer-crop span{display:none}.viewer-crop{padding:9px}}
-@media(max-width:560px){.header-actions .header-sub,.header-actions .folder-button{display:none}.primary-button{padding:0 12px}.stat-strip{grid-template-columns:repeat(2,1fr);margin:26px 0 32px}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.section-bar{flex-direction:column;align-items:stretch}.section-tools{width:100%}.search-field{flex:1;min-width:0}.series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.cover{height:185px}.cover-design{font-size:38px;left:17px}.card-body{padding:12px}.card-name{font-size:13px}.card-sub{font-size:10px}.progress-meta{margin-top:15px}.add-card{min-height:280px}.page-heading{flex-direction:column}.page-heading-actions{margin-top:0}.detail-hero{grid-template-columns:95px minmax(0,1fr);gap:17px;align-items:start}.detail-cover{height:145px}.detail-hero .page-title{font-size:28px;margin:6px 0}.detail-stats{gap:10px;margin-top:11px}.detail-actions{margin-top:16px}.detail-actions button{min-height:33px;font-size:11px;padding:0 10px}.detail-hero .page-desc{font-size:12px}.issue-row{grid-template-columns:36px minmax(0,1fr) auto;gap:9px;padding:13px 10px}.issue-index{width:34px;height:38px;font-size:11px}.issue-status{display:none}.issue-open{padding:8px;font-size:10px}.row-actions .icon-button{width:30px;height:32px}.issue-title{font-size:12px}.detail-cover .cover-design{font-size:32px;left:12px;bottom:17px}.detail-cover .cover-mark{left:13px;top:14px}.viewer-title-group{display:none}.viewer-mainbar{justify-content:space-between}.viewer-nav{gap:2px}.viewer-divider{margin:0}.viewer-mainbar .icon-button{width:34px;height:34px}.viewer-crop{font-size:10px}.viewer-stage{padding:82px 10px 18px}.viewer-helper{display:none}.dialog-header,.dialog-body{padding-left:18px;padding-right:18px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:0.01ms!important;animation-duration:0.01ms!important}}
+:root{color-scheme:dark;--bg:#101113;--panel:#181a1d;--edge:#2b2e33;--text:#f4f4f5;--dim:#a1a1aa;--accent:#d9e3f0;--header:64px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);min-height:100dvh}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible{outline:2px solid #aebfe0;outline-offset:3px}
+button:disabled{opacity:.26;cursor:default}
+[hidden]{display:none!important}
+.app-header{height:var(--header);display:flex;align-items:center;gap:14px;padding:0 clamp(16px,4vw,36px);position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--edge)}
+.brand{font-size:16px;font-weight:650;letter-spacing:-.3px;white-space:nowrap;display:flex;align-items:center;gap:12px}
+.logo{width:26px;height:26px;border:1.5px solid var(--accent);border-radius:5px;display:grid;grid-template-columns:1fr 1fr;padding:5px;gap:3px;transform:rotate(-5deg)}
+.logo span{display:block;border:1px solid var(--accent);border-radius:1px}
+.logo span:first-child{grid-row:span 2}
+.header-spacer{flex:1}
+.quiet-button{border:1px solid var(--edge);background:#1d1f22;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:500;white-space:nowrap}
+.quiet-button:hover{background:#292c30}
+#welcome{min-height:calc(100dvh - var(--header));display:grid;place-items:center;padding:32px 22px 65px}
+.welcome-card{max-width:480px;width:100%;text-align:center;padding:42px 28px;border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
+.upload-icon{width:58px;height:58px;margin:0 auto 23px;border:1px solid #41454d;border-radius:15px;background:#22252a;display:grid;place-items:center;font-size:29px;font-weight:300;color:var(--accent)}
+h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0 0 12px;font-weight:650}
+.welcome-card p{color:var(--dim);font-size:15px;line-height:1.55;margin:0 0 25px}
+.primary{padding:12px 22px;color:#15171a;background:var(--accent);border-radius:8px;font-size:14px;font-weight:650}
+.primary:hover{background:#f1f5fa}
+.install-action{display:block;margin:11px auto 0}
+.drop-caption{display:none;color:var(--dim);font-size:12px;margin:19px 0 0}
+@media (hover:hover) and (pointer:fine){.drop-caption{display:block}}
+.status{margin-top:16px;color:var(--dim);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.error{color:#f5a8aa}
+#pages{max-width:780px;margin:0 auto;padding:29px 20px 44px}
+.list-heading{display:flex;align-items:start;gap:12px;justify-content:space-between;margin-bottom:24px}
+.list-heading h1{font-size:clamp(21px,4.5vw,27px);overflow-wrap:anywhere;margin-bottom:7px}
+.list-heading p{color:var(--dim);font-size:13px;margin:0}
+.resume{font-size:12px;padding:9px 11px;flex-shrink:0;align-self:center}
+.page-list{border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--panel)}
+.page-row{width:100%;display:flex;align-items:center;text-align:left;gap:15px;padding:11px 15px;border-bottom:1px solid var(--edge)}
+.page-row:last-child{border-bottom:0}
+.page-row:hover,.page-row:focus-visible{background:#22252a}
+.thumb{height:83px;width:64px;flex:0 0 64px;border-radius:5px;background:#25282d;display:grid;place-items:center;overflow:hidden;color:#888b94;font-size:20px;position:relative}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.page-description{min-width:0;flex:1}
+.page-name{font-size:14px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.page-num{display:block;color:var(--dim);font-size:12px;margin-top:5px}
+.page-chevron{color:var(--dim);font-size:22px;font-weight:300}
+.list-footer{text-align:center;color:var(--dim);font-size:12px;padding:17px 0 0}
+#sentinel{height:2px}
+#reader{position:fixed;inset:0;z-index:10;background:#090a0b;display:flex;flex-direction:column;overscroll-behavior:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.reader-header{height:55px;flex:none;display:flex;align-items:center;gap:12px;padding:0 clamp(10px,2.5vw,24px);background:#141517;border-bottom:1px solid #25272a}
+.back{display:flex;gap:8px;align-items:center;font-size:14px;padding:9px 6px;border-radius:6px;white-space:nowrap}
+.back:hover{background:#24272b}
+.reader-file{flex:1;min-width:0;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-count{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reader-area{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;overscroll-behavior:contain}
+.reader-area{cursor:grab}
+.reader-area:active{cursor:grabbing}
+.slide-track{position:absolute;inset:0;overflow:hidden}
+.reader-slide{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;will-change:transform;touch-action:none}
+.reader-slide.gather{transition:transform 240ms cubic-bezier(.2,.72,.24,1)}
+.page-frame{position:relative;overflow:hidden;transform-origin:center center;will-change:transform;flex:none;user-select:none;touch-action:none}
+.page-frame img{display:block;position:absolute;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.fit-toggle{display:flex;flex:none;background:#24262a;border:1px solid #35383d;border-radius:8px;overflow:hidden;padding:2px;gap:2px}
+.fit-toggle button{padding:7px 10px;color:var(--dim);font-size:12px;line-height:1;border-radius:5px;white-space:nowrap}
+.fit-toggle button[aria-pressed="true"]{color:var(--text);background:#41454d}
+.fit-toggle button:hover{color:var(--text)}
+#reader.ui-hidden .reader-header,#reader.ui-hidden .reader-footer,#reader.ui-hidden .arrow{display:none!important}
+@media(max-width:480px){.reader-header{gap:7px;padding:0 10px}.back span{display:none}.reader-file{min-width:0}.fit-toggle button{padding:7px 8px}.reader-count{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.reader-slide.gather{transition-duration:0ms}}
+.reader-notice{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);padding:30px;text-align:center;pointer-events:none}
+.arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:48px;height:58px;border:1px solid #44474d;border-radius:10px;background:#15171ac9;font-size:32px;font-weight:300;display:none;align-items:center;justify-content:center;touch-action:manipulation}
+.arrow:hover:not(:disabled){background:#32363b}
+.arrow.left{left:16px}.arrow.right{right:16px}
+@media (hover:hover) and (pointer:fine){.arrow{display:flex}}
+.reader-footer{height:6px;background:#24262a;flex:none}
+.progress{height:100%;width:0;background:#b9c9df;transition:width .15s}
+#drop-overlay{position:fixed;inset:12px;z-index:50;display:grid;place-items:center;border:2px dashed #c3d4eb;border-radius:18px;background:#131821ed;pointer-events:none;font-size:21px;font-weight:650}
+#list-status{margin:0 0 16px}
+@media (max-width:480px){:root{--header:58px}.app-header{gap:9px}.welcome-card{padding:35px 20px}.page-row{padding:10px 12px;gap:11px}.thumb{width:55px;flex-basis:55px;height:72px}#pages{padding:24px 12px 35px}.list-heading{gap:8px}.resume{max-width:128px;white-space:normal}.reader-file{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
- <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5c3.5-1.5 6.5-1.5 9 0v15c-2.5-1.5-5.5-1.5-9 0zM21 5.5c-3.5-1.5-6.5-1.5-9 0v15c2.5-1.5 5.5-1.5 9 0z"/><path d="M12 5.5v15"/></symbol>
- <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
- <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
- <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></symbol>
- <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
- <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
- <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M8 2v6m8 1v6m-8 1v6"/></symbol>
- <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
- <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="m5 12 14 0-6-6m6 6-6 6"/></symbol>
- <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
- <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
- <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
- <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
- <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
- <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1"/><path d="m3 17 5-5 4 4 3-3 6 6"/></symbol>
- <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m12 12 8-8-3-3-8 8-1 4z"/></symbol>
- <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></symbol>
- <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
- <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 15-6l3 3M21 3v5h-5M21 13a9 9 0 0 1-15 6l-3-3M3 21v-5h5"/></symbol>
- <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6"/></symbol>
- <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2zM12 9v5m0 3v1"/></symbol>
- <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M8 3H3v5m18 0V3h-5M3 16v5h5m8 0h5v-5"/></symbol>
- <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5"/></symbol>
-</svg>
-<div class="shell" id="appShell">
- <aside class="sidebar">
-  <div class="brand" data-action="home"><span class="brand-icon"><svg class="ico"><use href="#i-book"/></svg></span><div><strong>panel<em>.</em></strong><div class="brand-sub">comic reader</div></div></div>
-  <div class="side-label">Bibliothek</div>
-  <nav class="side-nav">
-   <button class="side-button active" id="navLibrary" data-action="home"><svg class="ico"><use href="#i-grid"/></svg><span class="side-text">Meine Reihen</span><span class="side-count" id="sideSeriesCount">0</span></button>
-   <button class="side-button" data-action="new-series"><svg class="ico"><use href="#i-plus"/></svg><span class="side-text">Neue Reihe</span></button>
-  </nav>
-  <div class="side-bottom">
-   <button class="side-button" data-action="export"><svg class="ico"><use href="#i-download"/></svg><span class="side-text">Backup exportieren</span></button>
-   <button class="side-button" data-action="backup-import"><svg class="ico"><use href="#i-upload"/></svg><span class="side-text">Backup importieren</span></button>
-   <button class="side-button" data-action="settings"><svg class="ico"><use href="#i-settings"/></svg><span class="side-text">Einstellungen</span></button>
-   <p class="side-note"><strong>100 % lokal.</strong> Keine Anmeldung, kein Backend. Comic-Dateien werden nicht dauerhaft gespeichert.</p>
+<header class="app-header" id="app-header">
+  <div class="brand"><div class="logo" aria-hidden="true"><span></span><span></span><span></span></div>Comic Reader</div>
+  <div class="header-spacer"></div>
+  <button class="quiet-button" id="new-file" hidden>Andere Datei</button>
+</header>
+<input type="file" id="file-input" accept=".cbz,.zip,application/zip,application/x-cbz" hidden>
+<main id="welcome">
+  <section class="welcome-card" aria-labelledby="welcome-title">
+    <div class="upload-icon" aria-hidden="true">↑</div>
+    <h1 id="welcome-title">Willkommen im Comic Reader</h1>
+    <p>Wähle eine CBZ- oder ZIP-Datei.</p>
+    <button class="primary" id="choose-file">Datei auswählen</button>
+    <button class="quiet-button install-action" id="install-app" hidden>App installieren</button>
+    <div class="drop-caption">Oder leg sie direkt hier ab.</div>
+    <div class="status" id="welcome-status" role="status" aria-live="polite" hidden></div>
+  </section>
+</main>
+<main id="pages" hidden>
+  <div class="list-heading">
+    <div style="min-width:0"><h1 id="comic-name"></h1><p id="page-total"></p></div>
+    <button class="quiet-button resume" id="resume" hidden>Weiterlesen</button>
   </div>
- </aside>
- <div class="workspace">
-  <header class="app-header"><div id="breadcrumb" class="crumb"><span class="active-crumb">Bibliothek</span></div><div class="header-actions">
-   <button class="icon-button folder-button" title="Ordner auswählen" aria-label="Ordner auswählen" data-action="folder"><svg class="ico"><use href="#i-folder"/></svg></button>
-   <button class="icon-button" title="Aus Zwischenablage einfügen" aria-label="Einfügen" data-action="paste"><svg class="ico"><use href="#i-clipboard"/></svg></button>
-   <button class="secondary-button header-sub" data-action="settings"><svg class="ico small"><use href="#i-settings"/></svg> Optionen</button>
-   <button class="primary-button" data-action="upload"><svg class="ico small"><use href="#i-plus"/></svg> Dateien</button>
-  </div></header>
-  <main id="content" class="content" aria-live="polite"></main>
- </div>
-</div>
-<div id="dropOverlay" class="hidden" aria-hidden="true"><div class="drop-box"><svg class="ico"><use href="#i-upload"/></svg><strong>Hier ablegen</strong><span>Archive, PDFs oder Bildordner hinzufügen</span></div></div>
-<div id="viewer" class="viewer hidden" role="dialog" aria-label="Comic-Reader" aria-modal="true">
- <div class="viewer-top" id="viewerTop">
-  <div class="viewer-mainbar">
-   <button class="icon-button" id="viewerClose" title="Reader schließen (Esc)"><svg class="ico"><use href="#i-x"/></svg></button>
-   <div class="viewer-title-group"><div id="viewerSeriesName" class="viewer-series-name"></div><div id="viewerIssueName" class="viewer-issue-name"></div></div>
-   <div class="viewer-nav"><button class="icon-button" id="viewerPrev" title="Vorherige Seite (←)"><svg class="ico"><use href="#i-chevron-left"/></svg></button><span class="page-counter" id="viewerPageCounter">1 / 1</span><button class="icon-button" id="viewerNext" title="Nächste Seite (→)"><svg class="ico"><use href="#i-chevron-right"/></svg></button></div>
-   <div class="viewer-divider"></div>
-   <button class="viewer-crop" id="viewerCrop" title="Weiße Seitenränder automatisch zuschneiden"><svg class="ico small"><use href="#i-zoom"/></svg><span>AutoCrop</span></button>
-   <button class="icon-button" id="viewerRead" title="Ausgabe als gelesen markieren"><svg class="ico"><use href="#i-check"/></svg></button>
+  <div class="status" id="list-status" role="status" hidden></div>
+  <section class="page-list" aria-label="Seiten" id="page-list"></section>
+  <div class="list-footer" id="list-footer"></div>
+  <div id="sentinel" aria-hidden="true"></div>
+</main>
+<section id="reader" aria-label="Bild-Ansicht" hidden>
+  <header class="reader-header">
+    <button class="back" id="back" aria-label="Zurück zur Seitenliste">← <span>Seiten</span></button>
+    <span class="reader-file" id="reader-name"></span>
+    <div class="fit-toggle" role="group" aria-label="Bildgröße">
+      <button id="mode-full" aria-pressed="true" title="Gesamtes Bild anzeigen">Ganz</button>
+      <button id="mode-crop" aria-pressed="false" title="Weiße Außenränder automatisch ausblenden">Randlos</button>
+    </div>
+    <span class="reader-count" id="reader-count" aria-live="polite"></span>
+  </header>
+  <div class="reader-area" id="reader-area">
+    <div class="slide-track" id="slide-track"></div>
+    <button class="arrow left" id="previous" aria-label="Vorherige Seite">‹</button>
+    <button class="arrow right" id="next" aria-label="Nächste Seite">›</button>
   </div>
-  <div class="viewer-progress" id="viewerProgress" title="Seite anspringen"><div id="viewerProgressFill"></div></div>
- </div>
- <div class="viewer-stage" id="viewerStage"><div id="pageFrame" class="viewer-page-frame hidden"><img id="pageImg" alt="Comic-Seite" draggable="false"></div><div class="viewer-loading" id="viewerLoading"><div class="spinner"></div>Seite wird geöffnet …</div></div>
- <div class="viewer-helper">← → Blättern · Doppeltippen zum Zoomen · Tippen blendet die Leiste aus</div>
- <button class="viewer-bottom-nav prev" id="viewerSidePrev" aria-label="Zurück"><svg class="ico"><use href="#i-chevron-left"/></svg></button><button class="viewer-bottom-nav next" id="viewerSideNext" aria-label="Weiter"><svg class="ico"><use href="#i-chevron-right"/></svg></button>
-</div>
-<dialog class="dialog" id="seriesDialog">
- <form id="seriesForm" method="dialog" novalidate>
-  <div class="dialog-header"><div><span class="eyebrow" id="seriesDialogEyebrow">NEUE REIHE</span><h2 id="seriesDialogTitle">Comic-Reihe erstellen</h2><p>Reihe anlegen, Ausgaben optional direkt hinzufügen.</p></div><button type="button" class="icon-button plain" data-close="seriesDialog" aria-label="Schließen"><svg class="ico"><use href="#i-x"/></svg></button></div>
-  <div class="dialog-body">
-   <div class="field"><label for="seriesName" class="field-label">Name der Reihe *</label><input class="field-input" id="seriesName" maxlength="130" required placeholder="z. B. Die Abenteuer von …" autocomplete="off"></div>
-   <div class="field-row"><div class="field"><label for="coverIssue" class="field-label">Cover · Ausgabe</label><input id="coverIssue" class="field-input" type="number" value="1" min="1" max="99999"><span class="field-help">Position in der Liste</span></div><div class="field"><label for="coverPage" class="field-label">Cover · Seite</label><input id="coverPage" class="field-input" type="number" value="1" min="1" max="99999"><span class="field-help">Seitenzahl der Ausgabe</span></div></div>
-   <div id="createUploadArea"><label class="field-label" for="createFiles">Ausgaben <span class="muted">(optional, nur Archive)</span></label><label class="upload-zone" for="createFiles" style="margin-top:9px"><svg class="ico"><use href="#i-upload"/></svg><strong>Archivdateien auswählen</strong><span>CBZ, CBR, CB7, CBT, ZIP, RAR, 7Z, TAR</span></label><p class="upload-info" id="createUploadInfo">Auch ohne Ausgabe kann eine Reihe erstellt werden.</p></div>
-   <div class="dialog-actions"><button type="button" class="secondary-button" data-close="seriesDialog">Abbrechen</button><button type="submit" class="primary-button" id="saveSeriesBtn">Reihe erstellen</button></div>
-  </div>
- </form>
-</dialog>
-<dialog class="dialog" id="importDialog"><div class="dialog-header"><div><span class="eyebrow">DATEIEN IMPORTIEREN</span><h2>Dateien zuordnen</h2><p>Wähle eine Reihe oder lege eine neue an.</p></div><button class="icon-button plain" data-close="importDialog" aria-label="Schließen"><svg class="ico"><use href="#i-x"/></svg></button></div><div class="dialog-body"><div id="importFileList" class="import-filelist"></div><div class="field"><label class="field-label" for="importTarget">Ziel</label><select class="field-input" id="importTarget"></select></div><div class="field" id="importNameRow"><label class="field-label" for="importName">Name der neuen Reihe</label><input class="field-input" id="importName" maxlength="130" placeholder="Reihenname"></div><div class="hint">Eine Auswahl legt keine Bilddateien in IndexedDB ab. Nach einem Neuladen müssen die Quelldateien erneut verknüpft werden.</div><div class="dialog-actions"><button class="secondary-button" data-close="importDialog">Abbrechen</button><button class="primary-button" id="confirmImport">Importieren</button></div></div></dialog>
-<dialog class="dialog" id="settingsDialog"><div class="dialog-header"><div><span class="eyebrow">EINSTELLUNGEN</span><h2>Bibliothek &amp; Reader</h2><p>Alle Einstellungen gelten nur in diesem Browser.</p></div><button class="icon-button plain" data-close="settingsDialog" aria-label="Schließen"><svg class="ico"><use href="#i-x"/></svg></button></div><div class="dialog-body"><div class="option-row"><div><b>AutoCrop aktivieren</b><small>Weiße Ränder von Comic-Seiten erkennen und ausblenden</small></div><input type="checkbox" class="switch" id="settingCrop" aria-label="AutoCrop"></div><div class="option-row"><div><b>Reihen sortieren</b><small>Standardansicht der Bibliothek</small></div><select class="select-small" id="settingSort"><option value="updated">Zuletzt geändert</option><option value="name">Alphabetisch</option><option value="progress">Lesefortschritt</option></select></div><div class="dialog-section-title">Sicherung</div><div class="hint">Ein ZIP-Backup enthält Reihen, Titel, Seitennummern, Lesemessungen und Einstellungen — <strong>keine Comic-Seiten oder PDFs</strong>.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="secondary-button" id="settingsExport"><svg class="ico small"><use href="#i-download"/></svg> ZIP exportieren</button><button class="secondary-button" id="settingsImport"><svg class="ico small"><use href="#i-upload"/></svg> ZIP importieren</button></div><div class="dialog-section-title">Speicher</div><p class="muted" id="storageStatus" style="font-size:12px">IndexedDB wird geprüft …</p><div class="dialog-actions"><button class="primary-button" data-close="settingsDialog">Fertig</button></div></div></dialog>
-<dialog class="dialog" id="issueDialog"><div class="dialog-header"><div><span class="eyebrow">AUSGABE VERWALTEN</span><h2>Ausgabe</h2><p id="issueMenuName"></p></div><button class="icon-button plain" data-close="issueDialog" aria-label="Schließen"><svg class="ico"><use href="#i-x"/></svg></button></div><div class="dialog-body"><div style="display:flex;flex-direction:column;gap:9px"><button class="secondary-button" id="issueMenuRead" style="justify-content:flex-start"></button><button class="secondary-button" id="issueMenuStats" style="justify-content:flex-start"><svg class="ico small"><use href="#i-clock"/></svg> Lese- und Seitenstatistik</button><button class="secondary-button" id="issueMenuRelink" style="justify-content:flex-start"><svg class="ico small"><use href="#i-refresh"/></svg> Quelldatei neu verknüpfen</button><button class="secondary-button danger-button" id="issueMenuDelete" style="justify-content:flex-start"><svg class="ico small"><use href="#i-trash"/></svg> Ausgabe aus der Reihe entfernen</button></div><div id="issueStats" class="issue-stat-box hidden"></div><p class="field-help" style="margin-top:17px">Die Originaldatei auf deinem Gerät bleibt unangetastet.</p><div class="dialog-actions"><button class="primary-button" data-close="issueDialog">Schließen</button></div></div></dialog>
-<div id="busyOverlay" class="hidden"><div class="busy-card"><div class="spinner"></div><div id="busyTitle">Wird verarbeitet …</div><div id="busySub">Die Daten bleiben auf deinem Gerät.</div></div></div>
-<div class="toast-area" id="toastArea" aria-live="polite"></div>
-<input class="hidden" id="globalFiles" type="file" multiple accept=".zip,.cbz,.7z,.cb7,.rar,.cbr,.tar,.cbt,.tgz,.tar.gz,.tar.bz2,.tbz2,.tar.xz,.txz,.pdf,.jpg,.jpeg,.png,.webp,.gif">
-<input class="hidden" id="globalFolder" type="file" multiple webkitdirectory directory>
-<input class="hidden" id="createFiles" type="file" multiple accept=".zip,.cbz,.7z,.cb7,.rar,.cbr,.tar,.cbt,.tgz,.tar.gz,.tar.bz2,.tbz2,.tar.xz,.txz">
-<input class="hidden" id="detailFiles" type="file" multiple accept=".zip,.cbz,.7z,.cb7,.rar,.cbr,.tar,.cbt,.tgz,.tar.gz,.tar.bz2,.tbz2,.tar.xz,.txz,.pdf,.jpg,.jpeg,.png,.webp,.gif">
-<input class="hidden" id="relinkFiles" type="file" multiple accept=".zip,.cbz,.7z,.cb7,.rar,.cbr,.tar,.cbt,.tgz,.tar.gz,.tar.bz2,.tbz2,.tar.xz,.txz,.pdf,.jpg,.jpeg,.png,.webp,.gif">
-<input class="hidden" id="backupInput" type="file" accept=".zip,application/zip">
-<script type="module">
+  <div class="reader-footer" aria-hidden="true"><div class="progress" id="progress"></div></div>
+</section>
+<div id="drop-overlay" hidden>Datei hier ablegen</div>
+<script>
 'use strict';
-// One-page, backend-free application. External libraries are loaded only when reading archives/PDFs.
-// Only library metadata/settings are written to IndexedDB. Source File objects and decoded pages stay in RAM.
-const $=sel=>document.querySelector(sel);
-const IDB_NAME='panel-comic-reader';
-const IDB_KEY='library-v1';
-const COLLATOR=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
-const DEFAULT_SETTINGS={autoCrop:false,sort:'updated'};
-const ARX=/\.(?:zip|cbz|7z|cb7|rar|cbr|tar|cbt|tgz|tar\.gz|tar\.bz2|tbz2|tar\.xz|txz)$/i;
-const PDFX=/\.pdf$/i;
-const IMGX=/\.(?:jpe?g|png|webp|gif)$/i;
-const IMAGE_MIMES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'};
-let db=null,dbError=false,saveTimer=null;
-let library={schema:1,series:[],settings:{...DEFAULT_SETTINGS}};
-let view={screen:'home',seriesId:null,search:''};
-let pendingCreateFiles=[],pendingImport=[],editingId=null,relinkId=null,menuIssueId=null;
-const sources=new Map(); // Issue ID => {kind,file} or {kind:'folder', files:Map<path,File>}
-const thumbs=new Map(); // RAM-only generated preview URLs
-const coverPending=new Set();
-const pageCache=new Map(); // RAM-only transient object URLs
-const cropCache=new Map();
-const CACHE_LIMIT=135*1024*1024;
-let cacheBytes=0,wasmPromise=null,pdfPromise=null,pdfDocs=new Map(),zipIndexes=new Map(),viewer=null;
-let pageToken=0,toggleTimer=null,dragDepth=0;
-const uid=()=>crypto.randomUUID?crypto.randomUUID():`id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ic=(name,cls='')=>`<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-const cleanPath=p=>String(p||'').replaceAll('\\','/').replace(/^\.\//,'');
-const sortPaths=arr=>arr.sort((a,b)=>COLLATOR.compare(a,b));
-const isRelevantImage=p=>IMGX.test(p)&&!/(^|\/)(?:__MACOSX|\._|\.DS_Store|Thumbs\.db)(?:\/|$)/i.test(p)&&!/(^|\/)\./.test(p);
-const extOf=p=>String(p).split('.').pop().toLowerCase();
-const mime=p=>IMAGE_MIMES[extOf(p)]||'application/octet-stream';
-const isArchive=n=>ARX.test(n);
-const isZip=n=>/\.(?:cbz|zip)$/i.test(n);
-const isComicFile=n=>ARX.test(n)||PDFX.test(n);
-const pickEntries=list=>Array.from(list||[]).map(file=>({file,path:cleanPath(file.webkitRelativePath||file.name)}));
-const formatSize=bytes=>bytes>=1048576?(bytes/1048576).toFixed(bytes>=10485760?0:1)+' MB':bytes>=1024?(bytes/1024).toFixed(0)+' KB':`${bytes||0} B`;
-const msHuman=ms=>{const secs=Math.floor((ms||0)/1000);return secs<60?`${secs} Sek.`:secs<3600?`${Math.floor(secs/60)} Min. ${secs%60} Sek.`:`${Math.floor(secs/3600)} Std. ${Math.floor(secs%3600/60)} Min.`};
-const number=val=>Number.isFinite(+val)?+val:0;
-const positive=(val,alt=1)=>Math.max(1,Math.floor(number(val)||alt));
-const getSeries=id=>library.series.find(x=>x.id===id);
-const getIssue=id=>library.series.flatMap(s=>s.issues).find(x=>x.id===id);
-const getParent=id=>library.series.find(s=>s.issues.some(i=>i.id===id));
-const getProgress=issue=>issue.progress||{status:'unread',cursor:1,pages:{},summary:null};
-const seenCount=issue=>getProgress(issue).status==='read'?issue.pageCount:Object.keys(getProgress(issue).pages||{}).filter(n=>+n<=issue.pageCount).length;
-const issuePercent=issue=>getProgress(issue).status==='read'?100:issue.pageCount?Math.round(100*seenCount(issue)/issue.pageCount):0;
-const seriesPercent=series=>{if(series.markedRead)return 100;const issues=series.issues;if(!issues.length)return 0;const total=issues.reduce((n,i)=>n+(i.pageCount||1),0);return Math.round(100*issues.reduce((n,i)=>n+(i.pageCount||1)*issuePercent(i)/100,0)/total)};
-const overall=()=>{const issues=library.series.flatMap(s=>s.issues);return{series:library.series.length,issues:issues.length,read:issues.filter(i=>getProgress(i).status==='read').length,reading:issues.filter(i=>getProgress(i).status==='reading').length,pages:issues.reduce((n,i)=>n+(i.pageCount||0),0)}};
-const available=i=>sources.has(i.id);
-const missingCount=()=>library.series.flatMap(s=>s.issues).filter(i=>!available(i)).length;
-const fileDisplayName=file=>String(file).replace(/\.(?:tar\.(?:gz|bz2|xz)|zip|7z|rar|tar|cbz|cbr|cb7|cbt|pdf|tgz|tbz2|txz)$/i,'').replace(/[_-]+/g,' ').trim();
-function guessSeriesName(entries){let names=entries.filter(e=>isComicFile(e.file.name));if(!names.length){const path=entries[0]?.path||'';return path.includes('/')?path.split('/').slice(-2,-1)[0]:'Neue Reihe'}if(names.length===1)return fileDisplayName(names[0].file.name).replace(/\s*(?:#|Nr\.?|Issue|Ausgabe|Band|Vol\.?)?\s*\d{1,4}\s*$/i,'').trim()||fileDisplayName(names[0].file.name);let a=fileDisplayName(names[0].file.name),b=fileDisplayName(names[1].file.name);let j=0;while(j<Math.min(a.length,b.length)&&a[j]===b[j])j++;return a.slice(0,j).replace(/[\s\d\-_.#(]+$/,'').trim()||'Neue Comic-Reihe'}
-function toast(msg,type=''){const el=document.createElement('div');el.className='toast'+(type?' '+type:'');el.textContent=msg;$('#toastArea').appendChild(el);setTimeout(()=>{el.remove()},4700)}
-function busy(text='Wird verarbeitet …',sub='Die Daten bleiben auf deinem Gerät.'){ $('#busyTitle').textContent=text;$('#busySub').textContent=sub;$('#busyOverlay').classList.remove('hidden')}
-function unbusy(){$('#busyOverlay').classList.add('hidden')}
-const yieldPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-async function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(IDB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore('kv');req.onerror=()=>reject(req.error);req.onsuccess=()=>resolve(req.result)})}
-async function initPersistence(){try{db=await openDB();const saved=await new Promise((resolve,reject)=>{const tx=db.transaction('kv','readonly');const req=tx.objectStore('kv').get(IDB_KEY);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});if(saved&&Array.isArray(saved.series)){library={schema:1,series:saved.series,settings:{...DEFAULT_SETTINGS,...saved.settings}};normalizeLibrary()}}catch(e){console.error('IndexedDB',e);dbError=true;toast('IndexedDB ist nicht verfügbar. Änderungen gelten nur bis zum Neuladen.','error')}}
-function normalizeLibrary(){library.series=library.series.filter(s=>s&&Array.isArray(s.issues)).map(s=>({...s,cover:{issue:positive(s.cover?.issue),page:positive(s.cover?.page)},markedRead:!!s.markedRead,issues:s.issues.map(i=>({...i,pageCount:number(i.pageCount),pagePaths:Array.isArray(i.pagePaths)?i.pagePaths:[],progress:{status:['unread','reading','read'].includes(i.progress?.status)?i.progress.status:'unread',cursor:positive(i.progress?.cursor),startedAt:i.progress?.startedAt||null,completedAt:i.progress?.completedAt||null,pages:i.progress?.pages||{},summary:i.progress?.summary||null}}))}));library.settings={...DEFAULT_SETTINGS,...library.settings}}
-async function saveNow(){clearTimeout(saveTimer);if(!db)return;try{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(JSON.parse(JSON.stringify(library)),IDB_KEY);await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(e){console.error(e);toast('Metadaten konnten nicht gespeichert werden.','error')}}
-function save(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,180)}
-function updateSeriesDate(s){s.updatedAt=Date.now();save()}
-function render(){if(view.screen==='detail'&&!getSeries(view.seriesId)){view.screen='home';view.seriesId=null}$('#sideSeriesCount').textContent=library.series.length;$('#navLibrary').classList.toggle('active',view.screen==='home');const bread=$('#breadcrumb');if(view.screen==='home')bread.innerHTML=`<span class="active-crumb">Bibliothek</span>`;else bread.innerHTML=`<button data-action="home">Bibliothek</button>${ic('chevron-right','small')}<span class="active-crumb">${esc(getSeries(view.seriesId)?.name)}</span>`;$('#content').innerHTML=view.screen==='home'?homeHTML():detailHTML(getSeries(view.seriesId));renderThumbs()}
-function missingNotice(){const n=missingCount();return n?`<div class="notice">${ic('alert')}<div class="notice-text"><strong>${n} ${n===1?'Datei ist':'Dateien sind'} nicht verbunden.</strong> Die Lesedaten sind gespeichert; wähle die Originalarchive, PDFs oder Bildordner erneut aus, um weiterzulesen.</div><button data-action="reconnect-all">Verknüpfen</button></div>`:''}
-function statsHTML(){const s=overall();return `<div class="stat-strip"><div class="stat"><div class="stat-label">Reihen</div><div class="stat-val">${s.series}</div><div class="stat-foot">In deiner Bibliothek</div></div><div class="stat"><div class="stat-label">Ausgaben</div><div class="stat-val">${s.issues}</div><div class="stat-foot">Gesamtbestand</div></div><div class="stat"><div class="stat-label">Gelesen</div><div class="stat-val">${s.read}</div><div class="stat-foot">Abgeschlossene Ausgaben</div></div><div class="stat"><div class="stat-label">Seiten</div><div class="stat-val">${s.pages.toLocaleString('de-DE')}</div><div class="stat-foot">Erfasste Comic-Seiten</div></div></div>`}
-function cardCover(s,i=0,large=false){const seed=[26,70,111,143,182,236][(s.name.length+i)%6];const init=s.name.split(/\s+/).slice(0,2).map(t=>t[0]||'').join('').toUpperCase();const coverClass=large?'detail-cover cover':'cover';return `<div class="${coverClass}" style="--glow:hsl(${seed} 28% 45%);background:linear-gradient(145deg,hsl(${seed} 15% 22%),#181820)"><span class="cover-mark">PANEL / ARCHIV</span><span class="cover-design">${esc(init||'COMIC')}</span><img data-cover="${s.id}" alt="Cover ${esc(s.name)}" class="hidden"><span class="cover-badge">${s.issues.length} ${s.issues.length===1?'Ausgabe':'Ausgaben'}</span></div>`}
-function homeHTML(){const s=overall();let series=[...library.series];const q=view.search.trim().toLocaleLowerCase('de');if(q)series=series.filter(x=>x.name.toLocaleLowerCase('de').includes(q)||x.issues.some(i=>i.filename.toLocaleLowerCase('de').includes(q)));if(library.settings.sort==='name')series.sort((a,b)=>COLLATOR.compare(a.name,b.name));else if(library.settings.sort==='progress')series.sort((a,b)=>seriesPercent(b)-seriesPercent(a));else series.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));return `<div class="page-heading"><div><div class="eyebrow">DEINE SAMMLUNG</div><h1 class="page-title">Deine Comic-Reihen<span style="color:var(--accent)">.</span></h1><p class="page-desc">Ein ruhiger Platz für deine Comics. Blättere, lies und behalte deinen Fortschritt bis auf die einzelne Seite im Blick.</p></div></div>${statsHTML()}${missingNotice()}<div class="section-bar"><div class="section-title">Alle Reihen <span class="muted" style="font-weight:400">${s.series?`(${series.length})`:''}</span></div><div class="section-tools"><label class="search-field">${ic('search','small')}<input id="searchSeries" placeholder="Reihe suchen …" value="${esc(view.search)}" aria-label="Reihe suchen"></label><select id="homeSort" class="select-small" title="Sortierung"><option value="updated" ${library.settings.sort==='updated'?'selected':''}>Zuletzt geändert</option><option value="name" ${library.settings.sort==='name'?'selected':''}>Name A–Z</option><option value="progress" ${library.settings.sort==='progress'?'selected':''}>Fortschritt</option></select></div></div>${!s.series?`<div class="empty-state"><div class="empty-art">${ic('book')}</div><div class="empty-title">Hier beginnt deine Sammlung.</div><p class="empty-sub">Erstelle eine Reihe – auch ganz ohne Ausgaben – oder importiere vorhandene Comic-Archive, PDFs und Bildordner.</p><div class="empty-actions"><button class="primary-button" data-action="new-series">${ic('plus','small')} Neue Reihe</button><button class="secondary-button" data-action="upload">${ic('upload','small')} Dateien auswählen</button><button class="secondary-button" data-action="folder">${ic('folder','small')} Ordner öffnen</button></div></div>`:`<div class="series-grid">${series.map((s,i)=>`<article class="series-card" tabindex="0" role="button" data-action="open-series" data-id="${s.id}" aria-label="Reihe ${esc(s.name)} öffnen">${cardCover(s,i)}<div class="card-body"><div class="card-name">${esc(s.name)}</div><div class="card-sub">${s.issues.length} ${s.issues.length===1?'Ausgabe':'Ausgaben'} · ${s.markedRead?'Als gelesen markiert':s.issues.length?`${s.issues.filter(x=>getProgress(x).status==='read').length} gelesen`:'Noch keine Comics'}</div><div class="progress-meta"><span>Lesefortschritt</span><b>${seriesPercent(s)} %</b></div><div class="progress-track"><div class="progress-fill" style="width:${seriesPercent(s)}%"></div></div></div></article>`).join('')}${q?'':`<button class="add-card" data-action="new-series"><span class="add-symbol">${ic('plus')}</span><strong>Neue Reihe</strong><small>Sammlung erweitern</small></button>`}</div>${!series.length&&q?`<div class="empty-state"><div class="empty-title">Keine Treffer</div><p class="empty-sub">Für „${esc(q)}“ wurden keine Reihen gefunden.</p><button class="secondary-button" data-action="clear-search">Suche zurücksetzen</button></div>`:''}`}`}
-function detailHTML(s){const read=s.issues.filter(i=>getProgress(i).status==='read').length;const pages=s.issues.reduce((n,i)=>n+i.pageCount,0);const time=s.issues.reduce((n,i)=>n+(getProgress(i).summary?.timeMs||Object.values(getProgress(i).pages||{}).reduce((sum,p)=>sum+(p.timeMs||0),0)),0);return `<div class="detail-hero">${cardCover(s,0,true)}<div><div class="eyebrow">COMIC-REIHE</div><h1 class="page-title">${esc(s.name)}</h1><p class="page-desc">${s.issues.length?`${s.issues.length} ${s.issues.length===1?'Ausgabe':'Ausgaben'} in deiner Sammlung.`:'Diese Reihe ist noch leer. Du kannst jederzeit Ausgaben hinzufügen.'} Fortschritt und Lesezeiten werden automatisch lokal erfasst.</p><div class="detail-stats"><span>${ic('layers','small')} ${s.issues.length} Ausgaben</span><span>${ic('check','small')} ${read} gelesen</span><span>${ic('image','small')} ${pages} Seiten</span><span>${ic('clock','small')} ${msHuman(time)}</span></div><div class="detail-progress"><div class="progress-meta"><span>Gesamtfortschritt</span><b>${seriesPercent(s)} %</b></div><div class="progress-track"><div class="progress-fill" style="width:${seriesPercent(s)}%"></div></div></div><div class="detail-actions"><button class="primary-button" data-action="add-issues">${ic('plus','small')} Ausgaben hinzufügen</button><button class="secondary-button" data-action="edit-series">${ic('edit','small')} Bearbeiten</button><button class="secondary-button" data-action="toggle-series-read">${ic('check','small')} ${s.markedRead||s.issues.length&&read===s.issues.length?'Ungelesen setzen':'Reihe als gelesen'}</button><button class="icon-button" title="Reihe löschen" data-action="delete-series">${ic('trash','small')}</button></div></div></div>${missingNotice()}<div class="inline-actions"><h3>Ausgaben</h3><small>${s.issues.length} Einträge · Sortiert nach Dateiname</small></div><div class="issue-list">${!s.issues.length?`<div class="detail-noissues">${ic('book')}<strong>Noch keine Ausgaben</strong>Archive oder PDFs hinzufügen – ohne zusätzliches Formular.<div style="margin-top:18px"><button class="secondary-button" data-action="add-issues">${ic('plus','small')} Ausgaben wählen</button></div></div>`:s.issues.map((i,idx)=>issueHTML(i,idx)).join('')}</div>`}
-function issueHTML(issue,idx){const p=getProgress(issue),status=p.status,linked=available(issue),pct=issuePercent(issue);const badge=linked?status==='read'?`<span class="pill read">${ic('check','small')} Gelesen</span>`:status==='reading'?`<span class="pill reading">${ic('clock','small')} Begonnen</span>`:`<span class="pill">Ungelesen</span>`:`<span class="pill missing">${ic('alert','small')} Nicht verknüpft</span>`;const label=issue.sourceKind==='pdf'?'PDF':issue.sourceKind==='folder'?'Bildordner':(issue.filename.split('.').pop()||'').toUpperCase();return `<div class="issue-row ${status==='read'?'read':''}"><div class="issue-index">${String(idx+1).padStart(2,'0')}</div><div style="min-width:0"><div class="issue-title" title="${esc(issue.filename)}">${esc(fileDisplayName(issue.filename))}</div><div class="issue-info">${esc(issue.filename)} · ${issue.pageCount} ${issue.pageCount===1?'Seite':'Seiten'} · ${label} · ${formatSize(issue.size)}</div></div><div class="issue-status">${badge}</div><div class="issue-progress"><span>${pct}% gesehen</span><small>${status==='read'?`${msHuman(p.summary?.timeMs)}`:`${seenCount(issue)} / ${issue.pageCount} Seiten`}</small><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div><div class="row-actions"><button class="issue-open" data-action="${linked?'read-issue':'relink-one'}" data-id="${issue.id}">${linked?'Lesen':'Verbinden'}</button><button class="icon-button" data-action="issue-menu" data-id="${issue.id}" title="Ausgabe verwalten">${ic('more','small')}</button></div></div>`}
-function renderThumbs(){document.querySelectorAll('img[data-cover]').forEach(img=>{const id=img.dataset.cover;const url=thumbs.get(id)?.url;if(url){img.src=url;img.classList.remove('hidden')}});for(const s of library.series){const img=document.querySelector(`img[data-cover="${s.id}"]`);if(img&&!thumbs.has(s.id))ensureCover(s)}}
-async function ensureCover(s){const i=s.issues[positive(s.cover.issue)-1];if(!i||!available(i)||coverPending.has(s.id))return;const key=`${i.id}:${positive(s.cover.page)}`;if(s.coverKey===key&&thumbs.has(s.id))return;coverPending.add(s.id);try{const page=Math.min(i.pageCount,positive(s.cover.page));if(!page)return;const blob=await loadPageBlob(i,page);if(!blob)return;const url=URL.createObjectURL(blob),image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');const scale=Math.min(1,400/image.naturalWidth,560/image.naturalHeight);canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const tiny=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.82));if(!tiny)return;const last=thumbs.get(s.id);if(last)URL.revokeObjectURL(last.url);const newURL=URL.createObjectURL(tiny);thumbs.set(s.id,{url:newURL,key});const shown=document.querySelector(`img[data-cover="${s.id}"]`);if(shown){shown.src=newURL;shown.classList.remove('hidden')}}catch(e){console.warn('Cover unavailable:',e)}finally{coverPending.delete(s.id)}}
-function invalidateThumb(seriesId){const prev=thumbs.get(seriesId);if(prev)URL.revokeObjectURL(prev.url);thumbs.delete(seriesId)}
-async function ensureWasm(){if(!wasmPromise)wasmPromise=(async()=>{let lib,err;for(const url of ['https://esm.sh/libarchive-wasm@1.2.0?bundle','https://cdn.jsdelivr.net/npm/libarchive-wasm@1.2.0/+esm']){try{lib=await import(url);if(lib.ArchiveReader&&lib.libarchiveWasm)break}catch(e){err=e;console.warn('libarchive import',e)}}if(!lib?.ArchiveReader||!lib?.libarchiveWasm)throw new Error('libarchive-wasm konnte nicht geladen werden. Prüfe die Internetverbindung. '+(err?.message||''));const mod=await lib.libarchiveWasm({locateFile:name=>`https://cdn.jsdelivr.net/npm/libarchive-wasm@1.2.0/dist/${name}`});return{ArchiveReader:lib.ArchiveReader,mod}})().catch(e=>{wasmPromise=null;throw e});return wasmPromise}
-async function ensurePDF(){if(!pdfPromise)pdfPromise=import('https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.296/build/pdf.min.mjs').then(pdf=>{pdf.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.296/build/pdf.worker.min.mjs';return pdf}).catch(e=>{pdfPromise=null;throw new Error('PDF.js konnte nicht geladen werden: '+e.message)});return pdfPromise}
-async function pdfDoc(issue){if(pdfDocs.has(issue.id))return pdfDocs.get(issue.id);const source=sources.get(issue.id);if(!source?.file)throw new Error('PDF ist nicht verbunden.');const pdf=await ensurePDF();const doc=await pdf.getDocument({data:new Uint8Array(await source.file.arrayBuffer()),useSystemFonts:true}).promise;pdfDocs.set(issue.id,doc);return doc}
-// ZIP/CBZ fast path: direct central-directory inspection + streamed DEFLATE.
-// No external library is needed for these two formats; all remaining archive formats use libarchive-wasm.
-async function zipDirectory(file){
- const start=Math.max(0,file.size-66000),tail=new Uint8Array(await file.slice(start).arrayBuffer());
- const endView=new DataView(tail.buffer,tail.byteOffset,tail.byteLength);
- let end=-1;for(let o=tail.length-22;o>=0;o--){if(endView.getUint32(o,true)===0x06054b50){end=o;break}}
- if(end<0)throw new Error('Kein gültiges ZIP-Endverzeichnis gefunden.');
- const total=endView.getUint16(end+10,true),dirSize=endView.getUint32(end+12,true),dirOffset=endView.getUint32(end+16,true);
- if(total===65535||dirSize===0xffffffff||dirOffset===0xffffffff)throw new Error('ZIP64 benötigt libarchive-wasm.');
- if(dirSize>60*1024*1024||dirOffset+dirSize>file.size)throw new Error('Ungültiges ZIP-Verzeichnis.');
- const bytes=new Uint8Array(await file.slice(dirOffset,dirOffset+dirSize).arrayBuffer());
- const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),dec=new TextDecoder();
- let off=0;const records=new Map();
- for(let j=0;j<total;j++){
-  if(off+46>bytes.length||dv.getUint32(off,true)!==0x02014b50)throw new Error('Fehlerhaftes ZIP-Verzeichnis.');
-  const flags=dv.getUint16(off+8,true),method=dv.getUint16(off+10,true),comp=dv.getUint32(off+20,true),size=dv.getUint32(off+24,true);
-  const nameLen=dv.getUint16(off+28,true),extra=dv.getUint16(off+30,true),comment=dv.getUint16(off+32,true),loc=dv.getUint32(off+42,true);
-  const name=cleanPath(dec.decode(bytes.subarray(off+46,off+46+nameLen)));
-  records.set(name,{method,comp,size,loc,flags});off+=46+nameLen+extra+comment;
- }
- return records;
+const $=id=>document.getElementById(id);
+const input=$('file-input'), welcome=$('welcome'), pages=$('pages'), list=$('page-list'), reader=$('reader'), area=$('reader-area'), track=$('slide-track');
+const PAGE_BATCH=20, DIRECTORY_CHUNK=2*1024*1024, MAX_IMAGE=256*1024*1024, MAX_ZOOM=6;
+const TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',jpe:'image/jpeg',jfif:'image/jpeg',png:'image/png',apng:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',avif:'image/avif',svg:'image/svg+xml',ico:'image/x-icon',tif:'image/tiff',tiff:'image/tiff',heic:'image/heic',heif:'image/heif',jxl:'image/jxl'};
+const cp437='ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ';
+const utf8=new TextDecoder('utf-8'), strictUtf8=new TextDecoder('utf-8',{fatal:true});
+const sortNames=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+let comic=null, openVersion=0, rendered=0, current=-1, listScroll=0, thumbObserver=null, sentinelObserver=null, thumbQueue=[],thumbRunning=0, thumbEpoch=0, thumbPaused=false;
+let zoom=1,tx=0,ty=0; const pointers=new Map(); let gesture=null,hadPinch=false;
+function status(element,message='',isError=false){element.textContent=message;element.hidden=!message;element.classList.toggle('error',isError)}
+function invalid(msg='Ungültige oder beschädigte ZIP-Datei.'){return new Error(msg)}
+function check(cond,msg){if(!cond)throw invalid(msg)}
+function u64(view,offset){const value=view.getBigUint64(offset,true);check(value<=BigInt(Number.MAX_SAFE_INTEGER),'ZIP-Archiv ist zu groß.');return Number(value)}
+async function bytes(file,start,length){check(Number.isSafeInteger(start)&&Number.isSafeInteger(length)&&start>=0&&length>=0&&start+length<=file.size);return new Uint8Array(await file.slice(start,start+length).arrayBuffer())}
+function dataView(array){return new DataView(array.buffer,array.byteOffset,array.byteLength)}
+function extension(name){return name.split('.').pop().toLowerCase()}
+function decodeName(raw,flags,extra){
+  // Unicode Path extra field, when present.
+  for(let p=0;p+4<=extra.length;){const v=dataView(extra.subarray(p,p+4)),id=v.getUint16(0,true),size=v.getUint16(2,true);p+=4;if(p+size>extra.length)break;
+    if(id===0x7075&&size>=5&&extra[p]===1){const originalCRC=dataView(extra.subarray(p+1,p+5)).getUint32(0,true);if(crc32(raw)===originalCRC)return utf8.decode(extra.subarray(p+5,p+size))}
+    p+=size;
+  }
+  if(flags&0x800)return utf8.decode(raw);
+  try{return strictUtf8.decode(raw)}catch{return Array.from(raw,b=>b<128?String.fromCharCode(b):cp437[b-128]).join('')}
 }
-async function unzipImage(file,records,path){
- const r=records.get(path);if(!r)throw new Error('ZIP-Seite nicht gefunden.');
- if(r.flags&1)throw new Error('Passwortgeschütztes ZIP benötigt eine Entschlüsselung.');
- if(r.size>175*1024*1024)throw new Error('Bilddatei ist größer als 175 MB.');
- const h=new Uint8Array(await file.slice(r.loc,r.loc+30).arrayBuffer());
- const dv=new DataView(h.buffer,h.byteOffset,h.byteLength);
- if(h.length<30||dv.getUint32(0,true)!==0x04034b50)throw new Error('Defekter ZIP-Dateikopf.');
- const body=r.loc+30+dv.getUint16(26,true)+dv.getUint16(28,true);
- const compressed=file.slice(body,body+r.comp);
- if(r.method===0)return new Blob([compressed],{type:mime(path)});
- if(r.method===8){if(typeof DecompressionStream==='undefined')throw new Error('Browser benötigt DEFLATE-Unterstützung.');const decompressed=compressed.stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Blob([await new Response(decompressed).arrayBuffer()],{type:mime(path)})}
- throw new Error('ZIP-Kompressionsverfahren wird nicht unterstützt.');
+const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});
+function crc32(raw){let c=0xffffffff;for(const b of raw)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function zip64Fields(extra,fields){let p=0;
+  while(p+4<=extra.length){const v=dataView(extra.subarray(p,p+4)),id=v.getUint16(0,true),n=v.getUint16(2,true);p+=4;check(p+n<=extra.length);
+    if(id===1){const z=dataView(extra.subarray(p,p+n));let q=0;
+      for(const field of fields){if(field.required){check(q+(field.disk?4:8)<=n);field.val=field.disk?z.getUint32(q,true):u64(z,q);q+=field.disk?4:8}}
+      return;
+    }p+=n;
+  }
+  check(!fields.some(f=>f.required),'ZIP64-Verzeichnis ist unvollständig.');
 }
-async function indexArchive(file){if(isZip(file.name)){try{const listing=await zipDirectory(file);return sortPaths([...listing.keys()].filter(isRelevantImage))}catch(e){console.warn('ZIP fast path failed, trying libarchive:',e)}}const {ArchiveReader,mod}=await ensureWasm();const data=new Int8Array(await file.arrayBuffer());const reader=new ArchiveReader(mod,data);const paths=[];try{for(const e of reader.entries()){const path=cleanPath(e.getPathname());if(e.getFiletype()==='File'&&isRelevantImage(path))paths.push(path)}}finally{reader.free()}return sortPaths(paths)}
-async function indexPDF(file){const pdf=await ensurePDF();const doc=await pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),useSystemFonts:true}).promise;const count=doc.numPages;await doc.destroy();return Array.from({length:count},(_,j)=>String(j+1))}
-async function makeIssue(entry){const file=entry.file,sourceKind=entry.kind|| (PDFX.test(file.name)?'pdf':'archive');const pagePaths=sourceKind==='folder'?sortPaths([...entry.files.keys()]):sourceKind==='pdf'?await indexPDF(file):await indexArchive(file);if(!pagePaths.length)throw new Error(`Keine Bildseiten in „${file.name}“ gefunden.`);const id=uid();const issue={id,filename:file.name,size:file.size,lastModified:file.lastModified||0,sourceKind,pagePaths,pageCount:pagePaths.length,addedAt:Date.now(),progress:{status:'unread',cursor:1,startedAt:null,completedAt:null,pages:{},summary:null}};sources.set(id,sourceKind==='folder'?{kind:'folder',files:entry.files}:{kind:sourceKind,file});return issue}
-function makeFolderGroups(items){const folders=new Map(),comics=[];for(const ent of items){if(isComicFile(ent.file.name)){comics.push({...ent,kind:PDFX.test(ent.file.name)?'pdf':'archive'});continue}if(!isRelevantImage(ent.file.name))continue;const p=cleanPath(ent.path);const slash=p.lastIndexOf('/');const dir=slash>=0?p.slice(0,slash):'(lose Bilder)';if(!folders.has(dir))folders.set(dir,new Map());folders.get(dir).set(p,ent.file)}return[...comics,...[...folders].map(([dir,files])=>{const first=[...files.values()][0];return{kind:'folder',file:{name:dir.split('/').pop()||'Bildordner',size:[...files.values()].reduce((n,f)=>n+f.size,0),lastModified:first.lastModified},path:dir,files}})]}
-async function importIntoSeries(s,entries){if(!s)return;const groups=makeFolderGroups(entries),errors=[];let added=0;for(let j=0;j<groups.length;j++){const ent=groups[j];$('#busyTitle').textContent=`Ausgaben prüfen (${j+1}/${groups.length})`;$('#busySub').textContent=ent.file.name;await yieldPaint();try{if(s.issues.some(i=>i.filename===ent.file.name&&i.size===ent.file.size)){errors.push(`${ent.file.name}: bereits vorhanden`);continue}const issue=await makeIssue(ent);s.issues.push(issue);added++}catch(e){console.error(e);errors.push(`${ent.file.name}: ${e.message}`)}}s.issues.sort((a,b)=>COLLATOR.compare(a.filename,b.filename));if(added){s.markedRead=false;updateSeriesDate(s);invalidateThumb(s.id)}save();return{added,errors}}
-function newSeries(name){return{id:uid(),name,cover:{issue:1,page:1},markedRead:false,issues:[],createdAt:Date.now(),updatedAt:Date.now()}}
-function seriesDialog(mode='create'){editingId=mode==='edit'?view.seriesId:null;const s=editingId?getSeries(editingId):null;$('#seriesDialogEyebrow').textContent=s?'REIHE BEARBEITEN':'NEUE REIHE';$('#seriesDialogTitle').textContent=s?'Reihe bearbeiten':'Comic-Reihe erstellen';$('#seriesName').value=s?.name||'';$('#coverIssue').value=s?.cover.issue||1;$('#coverPage').value=s?.cover.page||1;$('#createUploadArea').classList.toggle('hidden',!!s);$('#saveSeriesBtn').textContent=s?'Änderungen speichern':'Reihe erstellen';$('#createUploadInfo').textContent='Auch ohne Ausgabe kann eine Reihe erstellt werden.';$('#createFiles').value='';pendingCreateFiles=[];$('#seriesDialog').showModal();$('#seriesName').focus()}
-async function saveSeriesModal(event){event.preventDefault();const name=$('#seriesName').value.trim();if(!name){$('#seriesName').focus();toast('Bitte einen Namen eingeben.','error');return}const cover={issue:positive($('#coverIssue').value),page:positive($('#coverPage').value)};if(editingId){const s=getSeries(editingId);if(!s)return;s.name=name;s.cover=cover;updateSeriesDate(s);invalidateThumb(s.id);$('#seriesDialog').close();render();toast('Reihe gespeichert.','success');return}const s=newSeries(name);s.cover=cover;library.series.push(s);$('#seriesDialog').close();save();if(pendingCreateFiles.length){busy('Reihe wird erstellt …');await yieldPaint();const result=await importIntoSeries(s,pendingCreateFiles);unbusy();if(result.errors.length)toast(result.errors.slice(0,2).join(' · '),'error');if(result.added)toast(`${result.added} ${result.added===1?'Ausgabe':'Ausgaben'} hinzugefügt.`,'success')}view={screen:'detail',seriesId:s.id,search:''};render()}
-function openImportDialog(entries){pendingImport=entries;const grouped=makeFolderGroups(entries);$('#importFileList').innerHTML=grouped.map(g=>`<div>${ic('book','small')}${esc(g.file.name)}</div>`).join('')||'<div>Keine unterstützten Dateien.</div>';if(!grouped.length){toast('Keine unterstützten Comic-Dateien gefunden.','error');return}$('#importTarget').innerHTML=`<option value="__new__">+ Neue Reihe erstellen</option>`+library.series.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('#importName').value=guessSeriesName(entries);$('#importNameRow').classList.remove('hidden');$('#importDialog').showModal()}
-async function receiveFiles(entries,context='global'){entries=entries.filter(e=>e?.file);if(!entries.length)return;const valid=entries.filter(e=>isComicFile(e.file.name)||isRelevantImage(e.file.name));if(!valid.length){toast('Keine unterstützten Archive, PDFs oder Bilder gefunden.','error');return}if(context==='detail'){const s=getSeries(view.seriesId);if(!s)return;busy('Dateien werden hinzugefügt …');await yieldPaint();const res=await importIntoSeries(s,valid);unbusy();render();if(res.added)toast(`${res.added} ${res.added===1?'Ausgabe hinzugefügt':'Ausgaben hinzugefügt'}.`,'success');if(res.errors.length)toast(res.errors.slice(0,2).join(' · '),'error');return}const remain=await reconnectFiles(valid);if(!remain.length){render();return}openImportDialog(remain)}
-async function confirmImport(){const id=$('#importTarget').value;let s=id==='__new__'?null:getSeries(id);if(!s){const name=$('#importName').value.trim();if(!name){toast('Bitte einen Reihennamen eingeben.','error');return}s=newSeries(name);library.series.push(s)}const entries=pendingImport;pendingImport=[];$('#importDialog').close();busy('Dateien werden importiert …');await yieldPaint();const res=await importIntoSeries(s,entries);unbusy();view={screen:'detail',seriesId:s.id,search:''};render();if(res.added)toast(`${res.added} ${res.added===1?'Ausgabe importiert':'Ausgaben importiert'}.`,'success');if(res.errors.length)toast(res.errors.slice(0,2).join(' · '),'error')}
-async function reconnectFiles(entries){const rest=[],matched=[];for(const ent of entries){if(!isComicFile(ent.file.name)){rest.push(ent);continue}const issues=library.series.flatMap(s=>s.issues).filter(i=>!available(i)&&i.filename===ent.file.name&&i.size===ent.file.size&&i.sourceKind!=='folder');const candidate=relinkId?issues.find(i=>i.id===relinkId)||getIssue(relinkId):issues[0];if(candidate&&candidate.filename===ent.file.name&&candidate.size===ent.file.size){sources.set(candidate.id,{kind:candidate.sourceKind,file:ent.file});zipIndexes.delete(candidate.id);matched.push(candidate);invalidateThumb(getParent(candidate.id)?.id);continue}rest.push(ent)}const grouped=makeFolderGroups(rest);const folders=grouped.filter(x=>x.kind==='folder');const leftover=rest.filter(x=>!isRelevantImage(x.file.name));for(const grp of folders){const issue=library.series.flatMap(s=>s.issues).find(i=>!available(i)&&i.sourceKind==='folder'&&i.pageCount===grp.files.size&&(i.filename===grp.file.name||(relinkId&&i.id===relinkId)));if(issue){issue.pagePaths=sortPaths([...grp.files.keys()]);sources.set(issue.id,{kind:'folder',files:grp.files});matched.push(issue);invalidateThumb(getParent(issue.id)?.id);save()}else{for(const [path,file] of grp.files)leftover.push({file,path})}}relinkId=null;if(matched.length){toast(`${matched.length} ${matched.length===1?'Datei verknüpft':'Dateien verknüpft'}.`,'success');render()}return leftover}
-function markIssueRead(issue){if(!issue)return;const p=getProgress(issue);if(p.status==='read')return;const entries=Object.values(p.pages||{});const summary={pages:issue.pageCount,seen:entries.length,visits:entries.reduce((n,r)=>n+(r.visits||0),0),timeMs:entries.reduce((n,r)=>n+(r.timeMs||0),0),startedAt:p.startedAt||Date.now(),finishedAt:Date.now()};issue.progress={status:'read',cursor:p.cursor||1,pages:{},startedAt:p.startedAt||null,completedAt:Date.now(),summary};save()}
-function unmarkIssue(issue){issue.progress={status:'unread',cursor:1,pages:{},startedAt:null,completedAt:null,summary:null};getParent(issue.id).markedRead=false;save()}
-function toggleSeriesRead(s){const allRead=s.markedRead||(s.issues.length&&s.issues.every(i=>getProgress(i).status==='read'));if(allRead){s.markedRead=false;for(const i of s.issues)unmarkIssue(i)}else{if(viewer&&viewer.seriesId===s.id)pausePage();for(const i of s.issues)markIssueRead(i);s.markedRead=true}updateSeriesDate(s);render();toast(allRead?'Reihe wieder als ungelesen markiert.':'Reihe als gelesen markiert.','success')}
-function issueMenu(issueId){const issue=getIssue(issueId);if(!issue)return;menuIssueId=issueId;$('#issueMenuName').textContent=issue.filename;$('#issueMenuRead').innerHTML=ic('check','small')+(getProgress(issue).status==='read'?' Als ungelesen markieren':' Als gelesen markieren');$('#issueStats').classList.add('hidden');$('#issueDialog').showModal()}
-function issueMenuRead(){const issue=getIssue(menuIssueId);if(!issue)return;if(viewer&&viewer.issueId===issue.id)pausePage();getProgress(issue).status==='read'?unmarkIssue(issue):markIssueRead(issue);updateSeriesDate(getParent(issue.id));$('#issueDialog').close();render();toast('Lesestatus aktualisiert.','success')}
-function toggleIssueStats(){const issue=getIssue(menuIssueId);if(!issue)return;const el=$('#issueStats');if(!el.classList.contains('hidden')){el.classList.add('hidden');return}const p=getProgress(issue);if(p.status==='read'){const sum=p.summary||{};el.innerHTML=`<div class="issue-stat-grid"><div class="issue-stat-kpi"><b>${msHuman(sum.timeMs)}</b><small>Lesezeit</small></div><div class="issue-stat-kpi"><b>${sum.seen||0} / ${issue.pageCount}</b><small>Gesehene Seiten</small></div><div class="issue-stat-kpi"><b>${sum.visits||0}</b><small>Seitenaufrufe</small></div></div><div class="field-help">Nach dem Abschließen werden die Einzelwerte zu einer Zusammenfassung verdichtet.</div>`}else{const pages=Object.entries(p.pages||{}).sort((a,b)=>+a[0]-+b[0]);const duration=pages.reduce((sum,[,x])=>sum+(x.timeMs||0),0);el.innerHTML=`<div class="issue-stat-grid"><div class="issue-stat-kpi"><b>${msHuman(duration)}</b><small>Lesezeit</small></div><div class="issue-stat-kpi"><b>${pages.length} / ${issue.pageCount}</b><small>Gesehene Seiten</small></div><div class="issue-stat-kpi"><b>${pages.reduce((sum,[,x])=>sum+(x.visits||0),0)}</b><small>Seitenaufrufe</small></div></div>${pages.length?pages.map(([num,x])=>`<div class="issue-stat-line"><span>Seite ${esc(num)} · ${x.visits||0} Aufruf(e)</span><span>${msHuman(x.timeMs)}</span></div>`).join(''):'<div class="field-help">Noch keine Seiten besucht.</div>'}`}el.classList.remove('hidden')}
-function issueMenuRelink(){relinkId=menuIssueId;$('#issueDialog').close();$('#relinkFiles').click()}
-function issueMenuDelete(){const issue=getIssue(menuIssueId);if(!issue||!confirm(`„${issue.filename}“ wirklich aus der Bibliothek entfernen?`))return;const s=getParent(issue.id);s.issues=s.issues.filter(i=>i.id!==issue.id);sources.delete(issue.id);pdfDocs.get(issue.id)?.destroy?.();pdfDocs.delete(issue.id);removeIssueCache(issue.id);invalidateThumb(s.id);s.markedRead=false;updateSeriesDate(s);$('#issueDialog').close();render();toast('Ausgabe entfernt.','success')}
-
-function removeIssueCache(id){zipIndexes.delete(id);for(const [key,item]of pageCache)if(key.startsWith(id+':')){URL.revokeObjectURL(item.url);pageCache.delete(key);cacheBytes-=item.bytes}}
-function cachePage(key,blob){if(pageCache.has(key))return pageCache.get(key).url;const url=URL.createObjectURL(blob);pageCache.set(key,{url,bytes:blob.size,used:Date.now()});cacheBytes+=blob.size;while((cacheBytes>CACHE_LIMIT||pageCache.size>32)&&pageCache.size>1){const victim=[...pageCache.entries()].sort((a,b)=>a[1].used-b[1].used)[0];if(!victim)break;URL.revokeObjectURL(victim[1].url);pageCache.delete(victim[0]);cacheBytes-=victim[1].bytes}return url}
-async function loadPageBlob(issue,page){const source=sources.get(issue.id);if(!source)throw new Error('Quelldatei nicht verknüpft');const path=issue.pagePaths[page-1];if(!path)throw new Error('Seite nicht gefunden');if(source.kind==='folder'){const f=source.files.get(path);if(!f)throw new Error(`Bilddatei fehlt: ${path}`);return f}if(source.kind==='pdf'){const doc=await pdfDoc(issue);const pdfPage=await doc.getPage(page);const vp=pdfPage.getViewport({scale:1});const scale=Math.min(2.3,Math.sqrt(10500000/(vp.width*vp.height)));const viewport=pdfPage.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(viewport.width));canvas.height=Math.max(1,Math.round(viewport.height));await pdfPage.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport,canvas}).promise;const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));pdfPage.cleanup();if(!blob)throw new Error('PDF-Seite konnte nicht gerendert werden.');return blob}if(isZip(issue.filename)){try{let records=zipIndexes.get(issue.id);if(!records){records=await zipDirectory(source.file);zipIndexes.set(issue.id,records)}return await unzipImage(source.file,records,path)}catch(e){console.warn('ZIP direct read failed; libarchive fallback:',e)}}const {ArchiveReader,mod}=await ensureWasm();const bytes=new Int8Array(await source.file.arrayBuffer());const reader=new ArchiveReader(mod,bytes);let found;try{for(const entry of reader.entries()){if(cleanPath(entry.getPathname())!==path)continue;if(entry.getSize()>175*1024*1024)throw new Error('Bilddatei ist größer als 175 MB.');const raw=entry.readData();if(raw)found=new Blob([raw],{type:mime(path)});break}}finally{reader.free()}if(!found)throw new Error('Bildseite im Archiv nicht gefunden.');return found}
-async function pageURL(issue,page){const key=`${issue.id}:${page}`;const cached=pageCache.get(key);if(cached){cached.used=Date.now();return cached.url}return cachePage(key,await loadPageBlob(issue,page))}
-function pageVisit(issue,page){const p=getProgress(issue);if(p.status==='read')return;if(p.status==='unread'){p.status='reading';p.startedAt=Date.now()}const rec=p.pages[page]||(p.pages[page]={visits:0,timeMs:0,lastSeen:null});rec.visits++;rec.lastSeen=Date.now();p.cursor=page;save()}
-function pausePage(){if(!viewer||viewer.timeStart===null)return;const p=getProgress(getIssue(viewer.issueId));if(p.status==='reading'){const rec=p.pages[viewer.page];if(rec)rec.timeMs=Math.round((rec.timeMs||0)+Math.max(0,performance.now()-viewer.timeStart));save()}viewer.timeStart=null}
-function resumePage(){if(!viewer||document.hidden||!document.hasFocus()||!viewer.loaded)return;if(getProgress(getIssue(viewer.issueId)).status==='reading'&&viewer.timeStart===null)viewer.timeStart=performance.now()}
-function resetTransform(){if(!viewer)return;viewer.zoom=1;viewer.panX=0;viewer.panY=0;$('#viewerStage').classList.remove('zoomed');applyTransform()}
-function applyTransform(){if(!viewer)return;$('#pageFrame').style.transform=`translate3d(${viewer.panX}px,${viewer.panY}px,0) scale(${viewer.zoom})`;$('#viewerStage').classList.toggle('zoomed',viewer.zoom>1.01)}
-function clampPan(){if(!viewer)return;const stage=$('#viewerStage');const availW=stage.clientWidth-parseFloat(getComputedStyle(stage).paddingLeft)-parseFloat(getComputedStyle(stage).paddingRight);const availH=stage.clientHeight-parseFloat(getComputedStyle(stage).paddingTop)-parseFloat(getComputedStyle(stage).paddingBottom);const maxX=Math.max(0,(viewer.frameW*viewer.zoom-availW)/2),maxY=Math.max(0,(viewer.frameH*viewer.zoom-availH)/2);viewer.panX=Math.max(-maxX,Math.min(maxX,viewer.panX));viewer.panY=Math.max(-maxY,Math.min(maxY,viewer.panY))}
-function setZoom(value){if(!viewer)return;viewer.zoom=Math.max(1,Math.min(6,value));if(viewer.zoom<=1.001){viewer.panX=viewer.panY=0}clampPan();applyTransform()}
-function toggleZoom(){if(!viewer)return;setZoom(viewer.zoom>1.15?1:2.4)}
-function updatePageLayout(){if(!viewer?.loaded)return;const img=$('#pageImg'),stage=$('#viewerStage'),frame=$('#pageFrame');const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;const c=library.settings.autoCrop?cropCache.get(`${viewer.issueId}:${viewer.page}`)||{x:0,y:0,w,h}:{x:0,y:0,w,h};const css=getComputedStyle(stage);const aw=Math.max(80,stage.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight));const ah=Math.max(80,stage.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom));const factor=Math.min(aw/c.w,ah/c.h);const fw=c.w*factor,fh=c.h*factor;frame.style.width=fw+'px';frame.style.height=fh+'px';img.style.width=w*factor+'px';img.style.height=h*factor+'px';img.style.left=-c.x*factor+'px';img.style.top=-c.y*factor+'px';viewer.frameW=fw;viewer.frameH=fh;clampPan();applyTransform()}
-async function detectCrop(img){const w=img.naturalWidth,h=img.naturalHeight;const scale=Math.min(1,650/Math.max(w,h));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);let data;try{data=ctx.getImageData(0,0,canvas.width,canvas.height).data}catch{return{x:0,y:0,w,h}}const sw=canvas.width,sh=canvas.height;const colCount=new Uint32Array(sw),rowCount=new Uint32Array(sh);for(let y=0;y<sh;y++){for(let x=0;x<sw;x++){const pos=(y*sw+x)*4;const r=data[pos],g=data[pos+1],b=data[pos+2];if(Math.min(r,g,b)<241){rowCount[y]++;colCount[x]++}}}const tRow=Math.max(2,Math.floor(sw*.013)),tCol=Math.max(2,Math.floor(sh*.013));let top=0,bottom=sh-1,left=0,right=sw-1;while(top<sh*.26&&rowCount[top]<tRow)top++;while(bottom>sh*.74&&rowCount[bottom]<tRow)bottom--;while(left<sw*.26&&colCount[left]<tCol)left++;while(right>sw*.74&&colCount[right]<tCol)right--;if(right-left<sw*.65||bottom-top<sh*.65)return{x:0,y:0,w,h};const x=Math.floor(left/scale),y=Math.floor(top/scale),cw=Math.min(w-x,Math.ceil((right-left+1)/scale)),ch=Math.min(h-y,Math.ceil((bottom-top+1)/scale));return{x,y,w:cw,h:ch}}
-function setChrome(show){if(!viewer)return;$('#viewer').classList.toggle('chrome-hidden',!show);viewer.chrome=show;requestAnimationFrame(updatePageLayout)}
-function scheduleChromeToggle(){clearTimeout(toggleTimer);toggleTimer=setTimeout(()=>setChrome(!viewer.chrome),220)}
-function renderViewerInfo(){if(!viewer)return;const s=getSeries(viewer.seriesId),i=getIssue(viewer.issueId);$('#viewerSeriesName').textContent=s?.name||'';$('#viewerIssueName').textContent=i?.filename||'';$('#viewerPageCounter').textContent=`${viewer.page} / ${i?.pageCount||0}`;$('#viewerPrev').disabled=viewer.page<=1;$('#viewerNext').disabled=viewer.page>=i.pageCount;$('#viewerProgressFill').style.width=(100*viewer.page/i.pageCount)+'%';$('#viewerCrop').classList.toggle('on',!!library.settings.autoCrop);$('#viewerRead').style.color=getProgress(i).status==='read'?'#95c7a5':'';$('#viewerRead').title=getProgress(i).status==='read'?'Als ungelesen markieren':'Ausgabe als gelesen markieren'}
-async function openViewer(issueId){const issue=getIssue(issueId);if(!issue)return;if(!available(issue)){relinkId=issueId;$('#relinkFiles').click();return}if(viewer)closeViewer();viewer={seriesId:getParent(issueId).id,issueId,page:0,zoom:1,panX:0,panY:0,loaded:false,timeStart:null,chrome:true,pointers:new Map(),frameW:0,frameH:0};$('#viewer').classList.remove('hidden');$('#appShell').setAttribute('aria-hidden','true');document.body.style.overflow='hidden';setChrome(true);await navigatePage(Math.min(issue.pageCount,Math.max(1,positive(getProgress(issue).cursor))))}
-async function navigatePage(page){if(!viewer)return;const issue=getIssue(viewer.issueId);if(page<1||page>issue.pageCount)return;pausePage();const token=++pageToken;viewer.page=page;viewer.loaded=false;viewer.panX=viewer.panY=0;viewer.zoom=1;$('#pageFrame').classList.add('hidden');$('#viewerLoading').classList.remove('hidden');$('#viewerLoading').innerHTML='<div class="spinner"></div>Seite wird geöffnet …';renderViewerInfo();try{const url=await pageURL(issue,page);if(token!==pageToken||!viewer)return;const img=$('#pageImg');img.src=url;await img.decode();if(token!==pageToken||!viewer)return;viewer.loaded=true;$('#pageFrame').classList.remove('hidden');$('#viewerLoading').classList.add('hidden');const key=`${issue.id}:${page}`;if(library.settings.autoCrop&&!cropCache.has(key))cropCache.set(key,await detectCrop(img));if(token!==pageToken||!viewer)return;updatePageLayout();pageVisit(issue,page);resumePage();save();}catch(e){if(token!==pageToken||!viewer)return;console.error(e);$('#viewerLoading').innerHTML=`<div style="color:#dba9a9;margin-bottom:9px">Seite konnte nicht geöffnet werden.</div><div style="color:#8b8895">${esc(e.message)}</div>`;toast(e.message,'error')}}
-function closeViewer(){if(!viewer)return;pausePage();++pageToken;viewer=null;$('#viewer').classList.add('hidden');$('#appShell').removeAttribute('aria-hidden');document.body.style.overflow='';$('#pageImg').removeAttribute('src');clearTimeout(toggleTimer);render()}
-function readerAction(fn){if(!viewer)return;fn()}
-async function onSettingCropChange(val){library.settings.autoCrop=!!val;save();$('#viewerCrop').classList.toggle('on',!!val);if(viewer?.loaded){const img=$('#pageImg'),key=`${viewer.issueId}:${viewer.page}`;if(val&&!cropCache.has(key))cropCache.set(key,await detectCrop(img));resetTransform();updatePageLayout()}}
-// Minimal ZIP writer/reader for metadata backups. The ZIP stores files (method 0) without compression.
-const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
-function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
-function write16(buf,offset,val){buf[offset]=val&255;buf[offset+1]=(val>>>8)&255}
-function write32(buf,offset,val){write16(buf,offset,val&65535);write16(buf,offset+2,Math.floor(val/65536))}
-function createZip(entries){const enc=new TextEncoder(),parts=[],central=[];let offset=0;for(const [name,text]of entries){const nameB=enc.encode(name),data=enc.encode(text),crc=crc32(data),head=new Uint8Array(30+nameB.length);write32(head,0,0x04034b50);write16(head,4,20);write16(head,6,0x0800);write16(head,8,0);write32(head,14,crc);write32(head,18,data.length);write32(head,22,data.length);write16(head,26,nameB.length);head.set(nameB,30);parts.push(head,data);const cent=new Uint8Array(46+nameB.length);write32(cent,0,0x02014b50);write16(cent,4,20);write16(cent,6,20);write16(cent,8,0x0800);write16(cent,10,0);write32(cent,16,crc);write32(cent,20,data.length);write32(cent,24,data.length);write16(cent,28,nameB.length);write32(cent,42,offset);cent.set(nameB,46);central.push(cent);offset+=head.length+data.length}const cdOffset=offset;for(const c of central){parts.push(c);offset+=c.length}const footer=new Uint8Array(22);write32(footer,0,0x06054b50);write16(footer,8,central.length);write16(footer,10,central.length);write32(footer,12,offset-cdOffset);write32(footer,16,cdOffset);parts.push(footer);return new Blob(parts,{type:'application/zip'})}
-async function unzipText(file,name){const bytes=new Uint8Array(await file.arrayBuffer()),dv=new DataView(bytes.buffer);const read16=o=>dv.getUint16(o,true),read32=o=>dv.getUint32(o,true);let end=-1;for(let o=bytes.length-22;o>=Math.max(0,bytes.length-65557);o--){if(read32(o)===0x06054b50){end=o;break}}if(end<0)throw new Error('Das ist kein gültiges ZIP-Archiv.');let ptr=read32(end+16);const count=read16(end+10);const dec=new TextDecoder();for(let k=0;k<count;k++){if(read32(ptr)!==0x02014b50)throw new Error('Beschädigtes ZIP-Verzeichnis.');const method=read16(ptr+10),comp=read32(ptr+20),namelen=read16(ptr+28),extra=read16(ptr+30),comment=read16(ptr+32),off=read32(ptr+42),fname=dec.decode(bytes.subarray(ptr+46,ptr+46+namelen));if(fname===name){if(read32(off)!==0x04034b50)throw new Error('Ungültiger ZIP-Eintrag.');const o=off+30+read16(off+26)+read16(off+28);const data=bytes.slice(o,o+comp);if(method===0)return dec.decode(data);if(method===8&&typeof DecompressionStream!=='undefined'){const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(stream).text()}throw new Error('ZIP-Kompression wird nicht unterstützt.')}ptr+=46+namelen+extra+comment}throw new Error(`Die Datei „${name}“ fehlt im ZIP-Backup.`)}
-function exportBackup(){if(viewer)pausePage();const manifest={app:'panel-comic-reader',version:1,exportedAt:new Date().toISOString(),library};const blob=createZip([['manifest.json',JSON.stringify(manifest,null,2)],['README.txt','PANEL COMIC READER BACKUP\n\nEnthält nur Metadaten, Lesezeiten, Reihenstruktur und Einstellungen.\nOriginalarchive, PDFs und Bilder werden aus Datenschutz- und Speichergründen nicht exportiert.\nNach einem Import müssen die Quelldateien erneut ausgewählt werden.\n']]);const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`panel-backup-${new Date().toISOString().slice(0,10)}.zip`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Metadaten-Backup als ZIP erstellt.','success')}
-async function importBackup(file){busy('ZIP-Backup wird geprüft …');try{const raw=await unzipText(file,'manifest.json');const data=JSON.parse(raw);if(data.app!=='panel-comic-reader'||data.version!==1||!Array.isArray(data.library?.series))throw new Error('Kein kompatibles Panel-Backup.');unbusy();if(!confirm('Die aktuelle Bibliothek durch dieses Backup ersetzen?\n\nDie Bilder werden nicht importiert; Originaldateien können danach neu verknüpft werden.'))return;if(viewer)closeViewer();for(const v of thumbs.values())URL.revokeObjectURL(v.url);thumbs.clear();for(const c of pageCache.values())URL.revokeObjectURL(c.url);pageCache.clear();cacheBytes=0;pdfDocs.clear();zipIndexes.clear();sources.clear();library={schema:1,series:data.library.series,settings:{...DEFAULT_SETTINGS,...data.library.settings}};normalizeLibrary();view={screen:'home',seriesId:null,search:''};await saveNow();render();toast('Backup importiert. Originaldateien zum Lesen erneut auswählen.','success')}catch(e){unbusy();console.error(e);toast(`Import fehlgeschlagen: ${e.message}`,'error')}}
-async function filesFromDrop(ev){const list=[];const items=[...(ev.dataTransfer?.items||[])];async function scan(entry,base=''){if(entry.isFile){const file=await new Promise(r=>entry.file(r,()=>r(null)));if(file)list.push({file,path:base+file.name});return}if(entry.isDirectory){const rd=entry.createReader();let part=[];do{part=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const child of part)await scan(child,base+entry.name+'/')}while(part.length)}}const entries=items.map(i=>i.webkitGetAsEntry?.()).filter(Boolean);if(entries.length){for(const entry of entries)await scan(entry)}else list.push(...pickEntries(ev.dataTransfer?.files));return list}
-async function readClipboard(){if(!navigator.clipboard?.read){toast('Direktes Einfügen wird von diesem Browser nicht unterstützt. Nutze Strg+V.','error');return}try{const items=await navigator.clipboard.read(),files=[];for(const item of items){for(const type of item.types){if(type.includes('zip')||type.includes('rar')||type.includes('7z')||type==='application/pdf'||type.startsWith('image/')){const blob=await item.getType(type);let ext=type.includes('zip')?'.cbz':type.includes('rar')?'.cbr':type.includes('pdf')?'.pdf':type.includes('png')?'.png':type.includes('webp')?'.webp':'.jpg';const file=new File([blob],'Zwischenablage'+ext,{type});files.push({file,path:file.name});break}}}if(files.length)await receiveFiles(files,view.screen==='detail'?'detail':'global');else toast('Die Zwischenablage enthält keine unterstützte Datei.','error')}catch(e){toast('Einfügen nicht möglich: '+e.message,'error')}}
-async function action(action,id){switch(action){case'home':if(viewer)closeViewer();view.screen='home';view.seriesId=null;render();break;case'new-series':seriesDialog();break;case'open-series':view.screen='detail';view.seriesId=id;render();break;case'edit-series':seriesDialog('edit');break;case'delete-series':{const s=getSeries(view.seriesId);if(!s||!confirm(`Die Reihe „${s.name}“ und alle erfassten Fortschritte löschen?`))return;for(const i of s.issues){sources.delete(i.id);removeIssueCache(i.id);pdfDocs.get(i.id)?.destroy?.();pdfDocs.delete(i.id)}invalidateThumb(s.id);library.series=library.series.filter(x=>x.id!==s.id);view={screen:'home',seriesId:null,search:''};save();render();toast('Reihe gelöscht.','success');break}case'toggle-series-read':toggleSeriesRead(getSeries(view.seriesId));break;case'add-issues':$('#detailFiles').click();break;case'upload':$('#globalFiles').click();break;case'folder':$('#globalFolder').click();break;case'paste':await readClipboard();break;case'reconnect-all':relinkId=null;$('#globalFiles').click();break;case'relink-one':relinkId=id;$('#relinkFiles').click();break;case'read-issue':await openViewer(id);break;case'issue-menu':issueMenu(id);break;case'settings':$('#settingCrop').checked=!!library.settings.autoCrop;$('#settingSort').value=library.settings.sort;$('#storageStatus').textContent=dbError?'IndexedDB nicht verfügbar — nur Sitzungsspeicher.':`IndexedDB aktiv · ${overall().series} Reihen · ${overall().issues} Ausgabe(n). Keine Binärdateien gespeichert.`;$('#settingsDialog').showModal();break;case'export':exportBackup();break;case'backup-import':$('#backupInput').click();break;case'clear-search':view.search='';render();break}}
-// General app UI events
-$('#seriesForm').addEventListener('submit',saveSeriesModal);
-$('#createFiles').addEventListener('change',ev=>{pendingCreateFiles=pickEntries(ev.target.files).filter(e=>isArchive(e.file.name));$('#createUploadInfo').textContent=pendingCreateFiles.length?`${pendingCreateFiles.length} ${pendingCreateFiles.length===1?'Archiv ausgewählt':'Archive ausgewählt'}: ${pendingCreateFiles.map(e=>e.file.name).slice(0,3).join(' · ')}`:'Auch ohne Ausgabe kann eine Reihe erstellt werden.'});
-$('#globalFiles').addEventListener('change',async e=>{const files=pickEntries(e.target.files);e.target.value='';await receiveFiles(files)});
-$('#globalFolder').addEventListener('change',async e=>{const files=pickEntries(e.target.files);e.target.value='';await receiveFiles(files)});
-$('#detailFiles').addEventListener('change',async e=>{const files=pickEntries(e.target.files);e.target.value='';await receiveFiles(files,'detail')});
-$('#relinkFiles').addEventListener('change',async e=>{const files=pickEntries(e.target.files);e.target.value='';if(!files.length)return;const remaining=await reconnectFiles(files);if(remaining.length)toast('Nicht passende Dateien wurden nicht verknüpft.','error');render()});
-$('#backupInput').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(file)await importBackup(file)});
-$('#importTarget').addEventListener('change',()=>$('#importNameRow').classList.toggle('hidden',$('#importTarget').value!=='__new__'));
-$('#confirmImport').addEventListener('click',confirmImport);
-$('#settingCrop').addEventListener('change',e=>onSettingCropChange(e.target.checked));
-$('#settingSort').addEventListener('change',e=>{library.settings.sort=e.target.value;save();render()});
-$('#settingsExport').addEventListener('click',exportBackup);
-$('#settingsImport').addEventListener('click',()=>$('#backupInput').click());
-$('#issueMenuRead').addEventListener('click',issueMenuRead);
-$('#issueMenuStats').addEventListener('click',toggleIssueStats);
-$('#issueMenuRelink').addEventListener('click',issueMenuRelink);
-$('#issueMenuDelete').addEventListener('click',issueMenuDelete);
-document.addEventListener('click',async e=>{const close=e.target.closest('[data-close]');if(close){$('#'+close.dataset.close)?.close();return}const el=e.target.closest('[data-action]');if(!el)return;const a=el.dataset.action,id=el.dataset.id;await action(a,id)});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.series-card')){e.preventDefault();action('open-series',e.target.dataset.id)}});
-$('#content').addEventListener('input',e=>{if(e.target.id==='searchSeries'){view.search=e.target.value;const caret=e.target.selectionStart;render();const input=$('#searchSeries');input?.focus();input?.setSelectionRange(caret,caret)}});
-$('#content').addEventListener('change',e=>{if(e.target.id==='homeSort'){library.settings.sort=e.target.value;save();render()}});
-// Desktop drag & drop, including nested folders.
-window.addEventListener('dragenter',e=>{if(!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();dragDepth++;$('#dropOverlay').classList.remove('hidden')});
-window.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
-window.addEventListener('dragleave',e=>{e.preventDefault();dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$('#dropOverlay').classList.add('hidden')});
-window.addEventListener('drop',async e=>{if(!e.dataTransfer?.files?.length&&!e.dataTransfer?.items?.length)return;e.preventDefault();dragDepth=0;$('#dropOverlay').classList.add('hidden');try{await receiveFiles(await filesFromDrop(e),view.screen==='detail'?'detail':'global')}catch(err){toast(err.message,'error')}});
-window.addEventListener('paste',async e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;if(e.clipboardData?.files?.length){e.preventDefault();await receiveFiles(pickEntries(e.clipboardData.files),view.screen==='detail'?'detail':'global')}});
-// Viewer interactions and timer lifecycle.
-$('#viewerClose').addEventListener('click',closeViewer);
-$('#viewerPrev').addEventListener('click',()=>viewer&&navigatePage(viewer.page-1));
-$('#viewerNext').addEventListener('click',()=>viewer&&navigatePage(viewer.page+1));
-$('#viewerSidePrev').addEventListener('click',()=>viewer&&navigatePage(viewer.page-1));
-$('#viewerSideNext').addEventListener('click',()=>viewer&&navigatePage(viewer.page+1));
-$('#viewerCrop').addEventListener('click',()=>onSettingCropChange(!library.settings.autoCrop));
-$('#viewerRead').addEventListener('click',()=>{if(!viewer)return;pausePage();const issue=getIssue(viewer.issueId);if(getProgress(issue).status==='read'){unmarkIssue(issue);pageVisit(issue,viewer.page);resumePage();toast('Ausgabe als ungelesen markiert.','success')}else{markIssueRead(issue);toast('Ausgabe als gelesen markiert.','success')}renderViewerInfo();save()});
-$('#viewerProgress').addEventListener('click',e=>{if(!viewer)return;const r=e.currentTarget.getBoundingClientRect();const issue=getIssue(viewer.issueId);navigatePage(Math.max(1,Math.min(issue.pageCount,Math.ceil((e.clientX-r.left)/r.width*issue.pageCount))))});
-const stage=$('#viewerStage');
-const pointerDistance=m=>{const p=[...m.values()];return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
-stage.addEventListener('pointerdown',e=>{if(!viewer)return;e.preventDefault();stage.setPointerCapture(e.pointerId);viewer.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,at:performance.now()});if(viewer.pointers.size===2){viewer.pinchStart=pointerDistance(viewer.pointers);viewer.pinchZoom=viewer.zoom;viewer.wasPinch=true;clearTimeout(toggleTimer)}if(viewer.zoom>1.01)stage.classList.add('dragging')});
-stage.addEventListener('pointermove',e=>{if(!viewer||!viewer.pointers.has(e.pointerId))return;const p=viewer.pointers.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(viewer.pointers.size===2){setZoom(viewer.pinchZoom*(pointerDistance(viewer.pointers)/Math.max(10,viewer.pinchStart)))}else if(viewer.zoom>1.01){viewer.panX+=dx;viewer.panY+=dy;clampPan();applyTransform()}});
-let lastTapTime=0,lastTapX=0,lastTapY=0;
-function pointerFinish(e){if(!viewer||!viewer.pointers.has(e.pointerId))return;const p=viewer.pointers.get(e.pointerId),wasMulti=viewer.pointers.size>1;viewer.pointers.delete(e.pointerId);if(viewer.pointers.size<2)viewer.pinchStart=null;stage.classList.remove('dragging');if(wasMulti||viewer.wasPinch){if(!viewer.pointers.size)viewer.wasPinch=false;return}const dx=e.clientX-p.sx,dy=e.clientY-p.sy,duration=performance.now()-p.at;if(viewer.zoom<=1.01&&Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25&&duration<900){clearTimeout(toggleTimer);navigatePage(viewer.page+(dx<0?1:-1));lastTapTime=0;return}if(Math.hypot(dx,dy)<16&&duration<500){const now=performance.now();if(now-lastTapTime<330&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<45){clearTimeout(toggleTimer);lastTapTime=0;toggleZoom()}else{lastTapTime=now;lastTapX=e.clientX;lastTapY=e.clientY;scheduleChromeToggle()}}}
-stage.addEventListener('pointerup',pointerFinish);
-stage.addEventListener('pointercancel',e=>{viewer?.pointers.delete(e.pointerId);stage.classList.remove('dragging')});
-stage.addEventListener('wheel',e=>{if(!viewer?.loaded)return;e.preventDefault();clearTimeout(toggleTimer);setZoom(viewer.zoom*Math.exp(-e.deltaY*.002))},{passive:false});
-// Pointer double-tap detection already covers double clicks; avoid handling both events twice.
-window.addEventListener('keydown',e=>{if(!viewer||$('#viewer').classList.contains('hidden')||document.querySelector('dialog[open]'))return;if(e.key==='Escape'){e.preventDefault();closeViewer()}else if(e.key==='ArrowLeft'){e.preventDefault();navigatePage(viewer.page-1)}else if(e.key==='ArrowRight'){e.preventDefault();navigatePage(viewer.page+1)}else if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(viewer.zoom*1.2)}else if(e.key==='-'){e.preventDefault();setZoom(viewer.zoom/1.2)}else if(e.key==='0'){e.preventDefault();resetTransform()}else if(e.key===' '){e.preventDefault();setChrome(!viewer.chrome)}});
-window.addEventListener('resize',()=>viewer&&updatePageLayout());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pausePage();else resumePage()});
-window.addEventListener('blur',pausePage);window.addEventListener('focus',resumePage);
-window.addEventListener('pagehide',()=>{pausePage();saveNow()});
-setInterval(()=>{if(viewer?.timeStart!==null&&viewer?.timeStart!==undefined){pausePage();resumePage()}},15000);
-for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-await initPersistence();render();
+async function digest(input){
+  if(globalThis.crypto?.subtle){const hash=await crypto.subtle.digest('SHA-256',input);return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')}
+  // Fallback for non-secure browser contexts, as a file fingerprint only.
+  let a=2166136261,b=0x9e3779b9;for(const x of input){a=Math.imul(a^x,16777619);b=Math.imul(b^x,2246822507)}
+  return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');
+}
+async function scanZip(file,onProgress,isCurrent){
+  check(file.size>=22);
+  const tailOffset=Math.max(0,file.size-65557), tail=await bytes(file,tailOffset,file.size-tailOffset), tv=dataView(tail);
+  let eocd=-1;
+  for(let i=tail.length-22;i>=0;i--){if(tv.getUint32(i,true)===0x06054b50&&i+22+tv.getUint16(i+20,true)===tail.length){eocd=i;break}}
+  check(eocd>=0,'Keine gültige ZIP- oder CBZ-Datei gefunden.');
+  let count=tv.getUint16(eocd+10,true), size=tv.getUint32(eocd+12,true), offset=tv.getUint32(eocd+16,true);
+  check(tv.getUint16(eocd+4,true)===0&&tv.getUint16(eocd+6,true)===0,'Mehrteilige ZIP-Archive werden nicht unterstützt.');
+  if(count===65535||size===0xffffffff||offset===0xffffffff){
+    const locatorPos=tailOffset+eocd-20, loc=dataView(await bytes(file,locatorPos,20));
+    check(loc.getUint32(0,true)===0x07064b50&&loc.getUint32(4,true)===0&&loc.getUint32(16,true)===1,'Ungültiges oder mehrteiliges ZIP64-Archiv.');
+    const z=dataView(await bytes(file,u64(loc,8),56));
+    check(z.getUint32(0,true)===0x06064b50&&z.getUint32(16,true)===0&&z.getUint32(20,true)===0&&u64(z,24)===u64(z,32),'Ungültiges ZIP64-Archiv.');
+    count=u64(z,32);size=u64(z,40);offset=u64(z,48);
+  }else check(tv.getUint16(eocd+8,true)===count,'Mehrteilige ZIP-Archive werden nicht unterstützt.');
+  check(offset+size<=file.size&&count<=Math.floor(size/46),'Ungültiges ZIP-Verzeichnis.');
+  const entries=[],end=offset+size, hashes=[];let pos=offset;
+  // Only the central directory is read, in small chunks; compressed image data stays on disk.
+  for(let i=0;i<count;){
+    if(!isCurrent())throw new Error('Abgebrochen');
+    const chunk=await bytes(file,pos,Math.min(DIRECTORY_CHUNK,end-pos)), dv=dataView(chunk);let p=0;
+    while(i<count&&p+46<=chunk.length){
+      check(dv.getUint32(p,true)===0x02014b50,'ZIP-Verzeichnis ist beschädigt.');
+      const flags=dv.getUint16(p+8,true),method=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true);
+      let compressed=dv.getUint32(p+20,true),uncompressed=dv.getUint32(p+24,true),localOffset=dv.getUint32(p+42,true),disk=dv.getUint16(p+34,true);
+      const n=dv.getUint16(p+28,true),x=dv.getUint16(p+30,true),comment=dv.getUint16(p+32,true),len=46+n+x+comment;
+      if(p+len>chunk.length)break;
+      const raw=chunk.subarray(p+46,p+46+n),extra=chunk.subarray(p+46+n,p+46+n+x);
+      const fields=[{required:uncompressed===0xffffffff,val:uncompressed},{required:compressed===0xffffffff,val:compressed},{required:localOffset===0xffffffff,val:localOffset},{required:disk===0xffff,val:disk,disk:true}];
+      if(fields.some(f=>f.required))zip64Fields(extra,fields);
+      [uncompressed,compressed,localOffset,disk]=fields.map(f=>f.val);
+      check(disk===0,'Mehrteilige ZIP-Archive werden nicht unterstützt.');
+      const name=decodeName(raw,flags,extra).replace(/\\/g,'/'),leaf=name.split('/').pop(),type=TYPES[extension(leaf)];
+      if(type&&leaf&&!name.startsWith('__MACOSX/')&&!leaf.startsWith('._')&&!name.endsWith('/')){
+        entries.push({name,leaf,type,flags,method,crc,compressed,uncompressed,localOffset,order:i});
+      }
+      p+=len;i++;
+    }
+    check(p>0,'ZIP-Verzeichnis ist unvollständig.');
+    hashes.push(await digest(chunk.subarray(0,p)));pos+=p;
+    onProgress(i,count);
+    await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  entries.sort((a,b)=>sortNames.compare(a.name,b.name)||a.order-b.order);
+  check(entries.length>0,'Das Archiv enthält keine Bild-Dateien.');
+  return {entries,hash:await digest(new TextEncoder().encode([file.size,count,...hashes].join(':')))};
+}
+async function imageBlob(archive,entry,signal){
+  if(signal?.aborted)throw new DOMException('Abgebrochen','AbortError');
+  check(!(entry.flags&1),'Das Bild ist passwortgeschützt.');
+  check(entry.uncompressed>0&&entry.uncompressed<=MAX_IMAGE,'Bild ist leer oder größer als 256 MB.');
+  check(entry.localOffset+30<=archive.file.size);
+  const header=dataView(await bytes(archive.file,entry.localOffset,30));
+  check(header.getUint32(0,true)===0x04034b50,'ZIP-Bildkopf ist beschädigt.');
+  const start=entry.localOffset+30+header.getUint16(26,true)+header.getUint16(28,true);
+  check(start+entry.compressed<=archive.file.size,'Bilddaten sind unvollständig.');
+  const blob=archive.file.slice(start,start+entry.compressed,entry.type);
+  if(entry.method===0){check(blob.size===entry.uncompressed,'Bildgröße stimmt nicht.');return blob}
+  check(entry.method===8,'Diese ZIP-Kompressionsmethode wird nicht unterstützt.');
+  let decompressor;try{decompressor=new DecompressionStream('deflate-raw')}catch{throw new Error('Dieser Browser unterstützt ZIP-Entpacken nicht. Bitte verwende einen aktuellen Browser.')}
+  let received=0;const limiter=new TransformStream({transform(chunk,controller){received+=chunk.byteLength;if(signal?.aborted)throw new DOMException('Abgebrochen','AbortError');check(received<=entry.uncompressed&&received<=MAX_IMAGE,'Ungültige Bildgröße.');controller.enqueue(chunk)}});
+  let stream=blob.stream().pipeThrough(decompressor).pipeThrough(limiter);let abortReader;
+  if(signal){const read=stream.getReader();abortReader=()=>{read.cancel().catch(()=>{})};signal.addEventListener('abort',abortReader,{once:true});stream=new ReadableStream({async pull(controller){try{const result=await read.read();if(result.done)controller.close();else controller.enqueue(result.value)}catch(e){controller.error(e)}},cancel(){return read.cancel()}});if(signal.aborted)abortReader()}
+  try{const result=await new Response(stream,{headers:{'Content-Type':entry.type}}).blob();if(signal?.aborted)throw new DOMException('Abgebrochen','AbortError');check(result.size===entry.uncompressed,'Bilddaten sind unvollständig.');return result}
+  finally{if(signal&&abortReader)signal.removeEventListener('abort',abortReader)}
+}
+const MAX_HISTORY=50;
+function storage(){
+  try{
+    const obj=JSON.parse(localStorage.getItem('comicReader')||'{"comics":[]}');
+    const original=Array.isArray(obj?.comics)?obj.comics:[];
+    const data={comics:original.slice(-MAX_HISTORY)};
+    // Oldest entries are first. Migrate histories written by earlier versions.
+    if(original.length>MAX_HISTORY){
+      try{localStorage.setItem('comicReader',JSON.stringify(data))}catch{}
+    }
+    return data;
+  }catch{return {comics:[]}}
+}
+function saveProgress(index){
+  if(!comic)return;const data=storage(),existing=data.comics.find(c=>c.hash===comic.hash);
+  const item={name:comic.name,filename:comic.file.name,last_page:index>=0?comic.entries[index].name:(existing?.last_page??null),hash:comic.hash};
+  data.comics=data.comics.filter(c=>c.hash!==comic.hash);data.comics.push(item);
+  data.comics=data.comics.slice(-MAX_HISTORY);
+  try{localStorage.setItem('comicReader',JSON.stringify(data))}catch{/* File reading still works if browser blocks storage. */}
+  comic.last=index>=0?index:comic.last;updateResume();
+}
+storage(); // Trim existing history immediately, even before a comic is opened.
+function updateResume(){
+  const item=$('resume');item.hidden=!(comic&&comic.last>=0);if(!item.hidden)item.textContent='Weiterlesen · '+(comic.last+1);
+}
+function clearThumb(el){if(el._url){URL.revokeObjectURL(el._url);el._url=null}el.replaceChildren();el.textContent='·'}
+function stopThumbs(clear=false){thumbPaused=true;thumbEpoch++;thumbQueue=[];if(thumbObserver)thumbObserver.disconnect();for(const el of list.querySelectorAll('.thumb')){el._near=false;el._queued=false;if(el._controller)el._controller.abort();if(clear)clearThumb(el)}}
+function startThumbs(){
+  thumbPaused=false;if(thumbObserver)thumbObserver.disconnect();
+  thumbObserver=new IntersectionObserver(items=>{
+    for(const result of items){const el=result.target;el._near=result.isIntersecting;
+      if(el._near&&(!el._url&&!el._failed)&&!el._queued&&!el._controller){el._queued=true;thumbQueue.push(el)}
+      else if(!el._near){if(el._controller)el._controller.abort();if(el._url)clearThumb(el)}
+    }pumpThumbs();
+  },{rootMargin:'320px 0px'});
+  for(const el of list.querySelectorAll('.thumb'))thumbObserver.observe(el);
+}
+async function thumbnail(blob){
+  const sourceURL=URL.createObjectURL(blob),img=new Image();
+  try{img.src=sourceURL;await img.decode();
+    const scale=Math.min(1,144/img.naturalWidth,180/img.naturalHeight);
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Vorschau nicht möglich')),'image/webp',.8));
+  }finally{URL.revokeObjectURL(sourceURL);img.src=''}
+}
+function pumpThumbs(){
+  while(!thumbPaused&&thumbRunning<3&&thumbQueue.length){
+    const el=thumbQueue.shift();el._queued=false;
+    if(!el.isConnected||!el._near||el._url||el._failed||el._controller)continue;
+    const archive=comic,epoch=thumbEpoch,ctrl=new AbortController();el._controller=ctrl;thumbRunning++;
+    (async()=>{
+      try{const blob=await imageBlob(archive,archive.entries[Number(el.dataset.index)],ctrl.signal);if(ctrl.signal.aborted)return;
+        const thumb=await thumbnail(blob);if(ctrl.signal.aborted||epoch!==thumbEpoch||!el._near||!el.isConnected)return;
+        el._url=URL.createObjectURL(thumb);const img=new Image();img.alt='';img.src=el._url;el.replaceChildren(img);
+      }catch(e){if(!ctrl.signal.aborted&&epoch===thumbEpoch&&el.isConnected){el._failed=true;el.textContent='!';el.title='Keine Vorschau verfügbar'}}
+      finally{if(el._controller===ctrl)el._controller=null;thumbRunning--;if(!thumbPaused&&el.isConnected&&el._near&&!el._url&&!el._failed&&!el._queued){el._queued=true;thumbQueue.push(el)}pumpThumbs()}
+    })();
+  }
+}
+function addBatch(){
+  if(!comic||pages.hidden||!reader.hidden)return;
+  const end=Math.min(rendered+PAGE_BATCH,comic.entries.length),frag=document.createDocumentFragment(),newThumbs=[];
+  for(let i=rendered;i<end;i++){
+    const entry=comic.entries[i],row=document.createElement('button');row.className='page-row';row.type='button';
+    row.setAttribute('aria-label','Seite '+(i+1)+': '+entry.name);row.dataset.index=i;
+    const thumb=document.createElement('div');thumb.className='thumb';thumb.dataset.index=i;thumb.textContent='·';thumb.setAttribute('aria-hidden','true');newThumbs.push(thumb);
+    const desc=document.createElement('div');desc.className='page-description';
+    const name=document.createElement('span');name.className='page-name';name.textContent=entry.name;
+    const number=document.createElement('span');number.className='page-num';number.textContent='Seite '+(i+1);
+    const arrow=document.createElement('span');arrow.className='page-chevron';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+    desc.append(name,number);row.append(thumb,desc,arrow);frag.append(row);
+  }
+  list.append(frag);rendered=end;$('list-footer').textContent=rendered+' von '+comic.entries.length+' Seiten';
+  if(!thumbPaused&&thumbObserver)for(const el of newThumbs)thumbObserver.observe(el);
+  if(rendered===comic.entries.length)sentinelObserver?.disconnect();
+}
+function startSentinel(){
+  sentinelObserver?.disconnect();
+  sentinelObserver=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){addBatch();if(rendered<comic.entries.length){sentinelObserver.unobserve($('sentinel'));sentinelObserver.observe($('sentinel'))}}},{rootMargin:'0px'});
+  if(comic&&rendered<comic.entries.length)sentinelObserver.observe($('sentinel'));
+}
+async function openFile(file){
+  if(!file)return;
+  if(!reader.hidden)closeReader();
+  if(!/\.(cbz|zip)$/i.test(file.name)){status(comic?$('list-status'):$('welcome-status'),'Bitte wähle eine CBZ- oder ZIP-Datei.',true);return}
+  const version=++openVersion;const statusEl=comic?$('list-status'):$('welcome-status');
+  status(statusEl,'Archiv wird geöffnet …');$('choose-file').disabled=true;$('new-file').disabled=true;
+  try{
+    const result=await scanZip(file,(i,n)=>{if(version===openVersion)status(statusEl,'Seiten werden eingelesen … '+i+' / '+n)},()=>version===openVersion);
+    if(version!==openVersion)return;
+    if(!reader.hidden)closeReader();
+    stopThumbs(true);sentinelObserver?.disconnect();list.replaceChildren();rendered=0;
+    const remembered=storage().comics.find(c=>c.hash===result.hash);
+    comic={file,entries:result.entries,hash:result.hash,name:file.name.replace(/\.(cbz|zip)$/i,''),last:result.entries.findIndex(e=>e.name===remembered?.last_page)};
+    $('comic-name').textContent=comic.name;$('page-total').textContent=comic.entries.length+' '+(comic.entries.length===1?'Seite':'Seiten');
+    welcome.hidden=true;pages.hidden=false;$('new-file').hidden=false;
+    status($('list-status'));status($('welcome-status'));saveProgress(-1);
+    window.scrollTo(0,0);startThumbs();addBatch();startSentinel();
+  }catch(e){if(version===openVersion)status(statusEl,e.message||'Die Datei konnte nicht geöffnet werden.',true)}
+  finally{if(version===openVersion){$('choose-file').disabled=false;$('new-file').disabled=false}}
+}
+$('choose-file').onclick=$('new-file').onclick=()=>input.click();
+input.addEventListener('change',()=>{const file=input.files[0];input.value='';openFile(file)});
+let dragDepth=0;
+window.addEventListener('dragenter',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();dragDepth++;$('drop-overlay').hidden=false});
+window.addEventListener('dragover',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+window.addEventListener('dragleave',e=>{if(!e.dataTransfer?.types.includes('Files'))return;dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$('drop-overlay').hidden=true});
+window.addEventListener('drop',e=>{if(!e.dataTransfer?.files.length)return;e.preventDefault();dragDepth=0;$('drop-overlay').hidden=true;openFile(e.dataTransfer.files[0])});
+// The current page and at most its two neighbors are kept decoded.
+// Their containers follow the pointer, while the image itself can be zoomed/panned.
+const slides=new Map();
+let fitMode='full',dragOffset=0,animating=false,animationToken=0,animationTimer=null,preloadToken=0;
+const PRELOAD_LIMIT=64*1024*1024;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let uiHidden=false;
+function getBorderBox(data,w,h){
+  // Identify only contiguous, almost entirely white or transparent edge bands.
+  // Limit removal to 40% of each edge to avoid interpreting a blank page as a border.
+  if(w<3||h<3)return {left:0,top:0,right:w,bottom:h};
+  const white=(x,y)=>{const i=(y*w+x)*4,a=data[i+3];if(a<16)return true;return Math.min(data[i],data[i+1],data[i+2])*a/255+255-a>=245};
+  const rowWhite=(y,from,to)=>{let non=0;const max=Math.floor((to-from)*.006);for(let x=from;x<to;x++)if(!white(x,y)&&++non>max)return false;return true};
+  const colWhite=(x,from,to)=>{let non=0;const max=Math.floor((to-from)*.006);for(let y=from;y<to;y++)if(!white(x,y)&&++non>max)return false;return true};
+  let l=0,t=0,r=w,b=h,limitX=Math.floor(w*.4),limitY=Math.floor(h*.4);
+  // A completely blank or almost blank image has no meaningful bounding box.
+  let ink=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!white(x,y))ink++;
+  if(ink<w*h*.004)return {left:0,top:0,right:w,bottom:h};
+  // First check horizontal edges, then vertical edges within the remaining height.
+  while(t<limitY&&rowWhite(t,l,r))t++;
+  while(h-b<limitY&&b>t+2&&rowWhite(b-1,l,r))b--;
+  while(l<limitX&&colWhite(l,t,b))l++;
+  while(w-r<limitX&&r>l+2&&colWhite(r-1,t,b))r--;
+  // The downsampled result is conservative, retaining at most one sample at an edge.
+  if(t===limitY&&rowWhite(t,l,r))t=0;
+  if(h-b===limitY&&rowWhite(b-1,l,r))b=h;
+  if(l===limitX&&colWhite(l,t,b))l=0;
+  if(w-r===limitX&&colWhite(r-1,t,b))r=w;
+  return {left:l,top:t,right:r,bottom:b};
+}
+function scanBorders(img){
+  const w=img.naturalWidth,h=img.naturalHeight,full={left:0,top:0,right:w,bottom:h};
+  try{
+    const factor=Math.min(1,600/Math.max(w,h)),canvas=document.createElement('canvas');
+    const sw=canvas.width=Math.max(1,Math.round(w*factor)),sh=canvas.height=Math.max(1,Math.round(h*factor));
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,sw,sh);
+    const box=getBorderBox(ctx.getImageData(0,0,sw,sh).data,sw,sh);
+    // Keep a fractional sample of safety when mapping back to full-size pixels.
+    return {left:Math.max(0,Math.floor((box.left-.35)*w/sw)),top:Math.max(0,Math.floor((box.top-.35)*h/sh)),right:Math.min(w,Math.ceil((box.right+.35)*w/sw)),bottom:Math.min(h,Math.ceil((box.bottom+.35)*h/sh))};
+  }catch{return full}
+}
+function validIndex(index){return comic&&index>=0&&index<comic.entries.length}
+function activeSlide(){return slides.get(current)}
+function createSlide(index){
+  if(!validIndex(index))return null;
+  if(slides.has(index))return slides.get(index);
+  const el=document.createElement('div');el.className='reader-slide';el.setAttribute('aria-hidden','true');
+  const frame=document.createElement('div');frame.className='page-frame';frame.hidden=true;
+  const img=new Image();img.draggable=false;img.alt=comic.entries[index].name;
+  frame.append(img);
+  const note=document.createElement('div');note.className='reader-notice';note.textContent='Seite wird geladen …';note.setAttribute('role','status');
+  el.append(frame,note);track.append(el);
+  const slide={index,el,frame,img,note,archive:comic,state:'idle',url:null,crop:null,width:0,height:0,controller:null,promise:null};
+  slides.set(index,slide);positionSlide(slide,dragOffset,false);return slide
+}
+function discardSlide(slide){
+  slide.controller?.abort();slide.img.removeAttribute('src');if(slide.url)URL.revokeObjectURL(slide.url);
+  slides.delete(slide.index);slide.el.remove();
+}
+function loadSlide(slide){
+  if(!slide)return Promise.resolve();
+  if(slide.promise)return slide.promise;
+  if(slide.state!=='idle')return Promise.resolve();
+  slide.state='loading';slide.controller=new AbortController();
+  const signal=slide.controller.signal;
+  slide.promise=(async()=>{
+    try{
+      const blob=await imageBlob(slide.archive,slide.archive.entries[slide.index],signal);
+      if(signal.aborted||slides.get(slide.index)!==slide)return;
+      slide.url=URL.createObjectURL(blob);slide.img.src=slide.url;
+      await slide.img.decode();
+      if(signal.aborted||slides.get(slide.index)!==slide)return;
+      if(!slide.img.naturalWidth||!slide.img.naturalHeight)throw new Error('Das Bild hat keine gültige Größe.');
+      slide.crop=scanBorders(slide.img);slide.state='ready';slide.frame.hidden=false;slide.note.hidden=true;layoutSlide(slide);
+      if(current===slide.index&&!reader.hidden){saveProgress(current);primeNeighbors()}
+    }catch(e){
+      if(signal.aborted||slides.get(slide.index)!==slide)return;
+      slide.state='error';slide.note.classList.add('error');
+      slide.note.textContent='Bild kann nicht angezeigt werden. '+(e.name==='EncodingError'?'Das Bildformat wird vom Browser nicht unterstützt oder die Datei ist beschädigt.':e.message);
+      if(slide.url){URL.revokeObjectURL(slide.url);slide.url=null;slide.img.removeAttribute('src')}
+      if(current===slide.index)primeNeighbors();
+    }
+  })();
+  return slide.promise
+}
+function layoutSlide(slide){
+  if(slide.state!=='ready')return;
+  const w=slide.img.naturalWidth,h=slide.img.naturalHeight;
+  const box=fitMode==='crop'&&slide.crop?slide.crop:{left:0,top:0,right:w,bottom:h};
+  const contentWidth=box.right-box.left,contentHeight=box.bottom-box.top;
+  const scale=Math.min(area.clientWidth/contentWidth,area.clientHeight/contentHeight);
+  if(!Number.isFinite(scale)||scale<=0)return;
+  slide.width=contentWidth*scale;slide.height=contentHeight*scale;
+  slide.frame.style.width=slide.width+'px';slide.frame.style.height=slide.height+'px';
+  slide.img.style.width=w*scale+'px';slide.img.style.height=h*scale+'px';
+  slide.img.style.left=(-box.left*scale)+'px';slide.img.style.top=(-box.top*scale)+'px';
+  if(slide.index===current)applyTransform();else slide.frame.style.transform='none';
+}
+function layoutAll(){for(const slide of slides.values())layoutSlide(slide);setPositions(dragOffset,animating)}
+function positionSlide(slide,offset,animate){
+  slide.el.classList.toggle('gather',animate&&!reducedMotion.matches);
+  slide.el.style.transform='translate3d('+((slide.index-current)*area.clientWidth+offset)+'px,0,0)';
+}
+function setPositions(offset,animate=false){for(const slide of slides.values())positionSlide(slide,offset,animate)}
+function applyTransform(){
+  const slide=activeSlide();if(!slide||slide.state!=='ready')return;
+  const maxX=Math.max(0,(slide.width*zoom-area.clientWidth)/2),maxY=Math.max(0,(slide.height*zoom-area.clientHeight)/2);
+  tx=Math.max(-maxX,Math.min(maxX,tx));ty=Math.max(-maxY,Math.min(maxY,ty));
+  slide.frame.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+zoom+')';
+}
+function resetZoom(){zoom=1;tx=ty=0;applyTransform()}
+function clearGestures(){pointers.clear();gesture=null;hadPinch=false}
+function setFit(mode){
+  if(fitMode===mode)return;fitMode=mode;
+  $('mode-full').setAttribute('aria-pressed',String(mode==='full'));$('mode-crop').setAttribute('aria-pressed',String(mode==='crop'));
+  resetZoom();layoutAll();
+}
+$('mode-full').onclick=()=>setFit('full');$('mode-crop').onclick=()=>setFit('crop');
+function setUI(hidden){
+  uiHidden=hidden;reader.classList.toggle('ui-hidden',hidden);
+  // The reader area grows/shrinks when the controls disappear.
+  layoutAll();
+}
+function toggleUI(){setUI(!uiHidden)}
+function updateReaderInfo(){
+  const entry=comic.entries[current];$('reader-name').textContent=entry.name;
+  $('reader-count').textContent=(current+1)+' / '+comic.entries.length;
+  $('previous').disabled=current===0;$('next').disabled=current===comic.entries.length-1;
+  $('progress').style.width=((current+1)/comic.entries.length*100)+'%';
+  for(const s of slides.values())s.el.setAttribute('aria-hidden',String(s.index!==current));
+}
+function ensureNeighbors(){
+  createSlide(current-1);createSlide(current+1);
+}
+function primeNeighbors(){
+  const token=++preloadToken,center=current;
+  ensureNeighbors();
+  (async()=>{
+    // Preload sequentially after the current page; very large images are opened
+    // on demand instead of occupying hundreds of megabytes in the background.
+    for(const i of [center+1,center-1]){
+      if(token!==preloadToken||reader.hidden||center!==current)return;
+      const slide=slides.get(i);if(slide&&slide.archive.entries[i].uncompressed<=PRELOAD_LIMIT)await loadSlide(slide);
+    }
+  })();
+}
+function activatePage(index){
+  preloadToken++;current=index;dragOffset=0;clearGestures();zoom=1;tx=ty=0;
+  for(const slide of [...slides.values()])if(Math.abs(slide.index-current)>1)discardSlide(slide);
+  const slide=createSlide(current);ensureNeighbors();layoutAll();setPositions(0,false);updateReaderInfo();
+  if(slide.state==='ready'){saveProgress(current);primeNeighbors()}
+  else if(slide.state==='error')primeNeighbors();
+  else loadSlide(slide);
+}
+function cancelAnimation(){
+  animationToken++;clearTimeout(animationTimer);animationTimer=null;animating=false;dragOffset=0;setPositions(0,false)
+}
+function animatePage(target){
+  if(animating||reader.hidden)return;
+  if(!validIndex(target)||target===current){target=current}
+  const moving=target!==current,direction=moving?Math.sign(target-current):0;
+  if(moving){const slide=createSlide(target);loadSlide(slide)}
+  if(moving&&Math.abs(target-current)!==1){activatePage(target);return}
+  // Establish the exact position reached during the drag before animating.
+  setPositions(dragOffset,false);void track.offsetWidth;
+  const token=++animationToken;
+  animating=true;dragOffset=-direction*area.clientWidth;setPositions(dragOffset,true);
+  animationTimer=setTimeout(()=>{
+    if(token!==animationToken)return;
+    animationTimer=null;animating=false;
+    if(moving)activatePage(target);else{dragOffset=0;setPositions(0,false)}
+  },reducedMotion.matches?0:250);
+}
+function viewPage(index){
+  if(!validIndex(index))return;
+  if(reader.hidden){
+    listScroll=window.scrollY;stopThumbs();sentinelObserver?.disconnect();
+    reader.hidden=false;pages.inert=true;$('app-header').inert=true;document.body.style.overflow='hidden';setUI(false);activatePage(index);
+  }else if(!animating&&index!==current)animatePage(index);
+}
+function closeReader(){
+  if(reader.hidden)return;
+  cancelAnimation();preloadToken++;clearGestures();
+  for(const slide of [...slides.values()])discardSlide(slide);
+  reader.hidden=true;uiHidden=false;reader.classList.remove('ui-hidden');
+  document.body.style.overflow='';pages.inert=false;$('app-header').inert=false;window.scrollTo(0,listScroll);startThumbs();startSentinel();
+  const row=list.querySelector('.page-row[data-index="'+current+'"]');if(row)row.focus({preventScroll:true});
+  current=-1;
+}
+list.addEventListener('click',e=>{const row=e.target.closest('.page-row');if(row)viewPage(Number(row.dataset.index))});
+$('resume').onclick=()=>viewPage(comic.last);$('back').onclick=closeReader;$('previous').onclick=()=>viewPage(current-1);$('next').onclick=()=>viewPage(current+1);
+document.addEventListener('keydown',e=>{
+  if(reader.hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeReader()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();viewPage(current-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();viewPage(current+1)}
+  else if(e.key.toLowerCase()==='h'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();toggleUI()}
+});
+function centerOf(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function localPoint(e){const r=area.getBoundingClientRect();return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}}
+function zoomAt(newZoom,x,y){
+  if(activeSlide()?.state!=='ready')return;
+  newZoom=Math.max(1,Math.min(MAX_ZOOM,newZoom));const ratio=newZoom/zoom;
+  tx=x-(x-tx)*ratio;ty=y-(y-ty)*ratio;zoom=newZoom;if(zoom===1)tx=ty=0;applyTransform();
+}
+function gestureStart(){
+  const points=[...pointers.values()];
+  if(points.length>=2){
+    hadPinch=true;dragOffset=0;setPositions(0,false);
+    const c=centerOf(points[0],points[1]);gesture={type:'pinch',distance:Math.max(1,distance(points[0],points[1])),center:c,zoom,tx,ty};
+  }else if(points.length===1){
+    gesture={type:'one',start:{...points[0]},tx,ty,panning:zoom>1.01,axis:null,time:performance.now(),moved:false};
+  }
+}
+area.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button')||e.button!==0||animating||reader.hidden)return;
+  if(!pointers.size){hadPinch=false}
+  try{area.setPointerCapture(e.pointerId)}catch{}
+  pointers.set(e.pointerId,localPoint(e));gestureStart();e.preventDefault();
+});
+area.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId)||!gesture||animating)return;
+  pointers.set(e.pointerId,localPoint(e));const pts=[...pointers.values()];
+  if(pts.length>=2&&gesture.type==='pinch'){
+    if(activeSlide()?.state!=='ready')return;
+    const c=centerOf(pts[0],pts[1]);zoom=Math.max(1,Math.min(MAX_ZOOM,gesture.zoom*distance(pts[0],pts[1])/gesture.distance));
+    const r=zoom/gesture.zoom;tx=c.x-(gesture.center.x-gesture.tx)*r;ty=c.y-(gesture.center.y-gesture.ty)*r;
+    if(zoom===1){tx=ty=0}applyTransform();
+  }else if(pts.length===1&&gesture.type==='one'){
+    const dx=pts[0].x-gesture.start.x,dy=pts[0].y-gesture.start.y;
+    if(Math.hypot(dx,dy)>6)gesture.moved=true;
+    if(gesture.panning){tx=gesture.tx+dx;ty=gesture.ty+dy;applyTransform()}
+    else if(!hadPinch){
+      if(!gesture.axis&&gesture.moved)gesture.axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+      if(gesture.axis==='x'){
+        const target=current+(dx<0?1:-1),available=validIndex(target),width=area.clientWidth;
+        if(available)loadSlide(createSlide(target));
+        dragOffset=Math.max(-width,Math.min(width,available?dx:dx*.18));setPositions(dragOffset,false);
+      }
+    }
+  }
+  e.preventDefault();
+});
+function pointerEnd(e,cancel=false){
+  if(!pointers.has(e.pointerId))return;const p=localPoint(e),g=gesture;
+  pointers.delete(e.pointerId);
+  if(pointers.size){gestureStart();return}
+  gesture=null;
+  if(!g){dragOffset=0;setPositions(0,false);return}
+  const dx=g.type==='one'?p.x-g.start.x:0,dy=g.type==='one'?p.y-g.start.y:0;
+  const tap=!cancel&&!hadPinch&&g.type==='one'&&!g.moved&&Math.hypot(dx,dy)<=7&&performance.now()-g.time<650;
+  if(tap){dragOffset=0;setPositions(0,false);toggleUI();return}
+  if(!cancel&&!hadPinch&&g.type==='one'&&!g.panning&&g.axis==='x'){
+    const threshold=Math.min(115,Math.max(45,area.clientWidth*.17)),elapsed=Math.max(1,performance.now()-g.time);
+    const commit=(Math.abs(dx)>=threshold||(Math.abs(dx)>30&&Math.abs(dx)/elapsed>.45))&&Math.abs(dx)>Math.abs(dy)*1.1;
+    const target=current+(dx<0?1:-1);
+    if(commit&&validIndex(target)){animatePage(target);return}
+  }
+  if(Math.abs(dragOffset)>.5)animatePage(current);
+  else{dragOffset=0;setPositions(0,false)}
+}
+area.addEventListener('pointerup',e=>pointerEnd(e));
+area.addEventListener('pointercancel',e=>pointerEnd(e,true));
+area.addEventListener('lostpointercapture',e=>pointerEnd(e,true));
+area.addEventListener('wheel',e=>{
+  if(reader.hidden||animating||pointers.size||activeSlide()?.state!=='ready')return;
+  e.preventDefault();const p=localPoint(e);
+  const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?area.clientHeight:1);
+  zoomAt(zoom*Math.exp(-dy*.0025),p.x,p.y);
+},{passive:false});
+window.addEventListener('resize',()=>{if(!reader.hidden){if(animating)cancelAnimation();clearGestures();dragOffset=0;layoutAll()}});
+// PWA installation is optional. The reader also works directly as an HTML file.
+let installPrompt=null;
+const installButton=$('install-app');
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installPrompt=event;
+  installButton.hidden=false;
+});
+installButton.onclick=async()=>{
+  if(!installPrompt)return;
+  const prompt=installPrompt;
+  installPrompt=null;installButton.hidden=true;
+  try{await prompt.prompt();await prompt.userChoice}catch{}
+};
+window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.hidden=true});
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&location.protocol!=='file:'&&window.isSecureContext){
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('PWA-Service-Worker konnte nicht geladen werden:',error));
+}
 </script>
 </body>
 </html>
