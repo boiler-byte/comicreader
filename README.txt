@@ -1,7 +1,21 @@
-Comic Reader – v6
+Comic Reader – v7.1
 =================
 
-Neu in v6: ZIP- und CBZ-Dateien von anderen Apps empfangen.
+Neu in v7.1: Der Randlos-Modus blendet erkannte schwarze Fußbalken
+mit heller Schrift aus. Der erkannte Balken im Beispiel ist 64 Pixel
+bei 2047 Pixel Gesamthöhe (3,13 %), nicht 3,84 %. Die Toleranz
+beträgt jetzt etwa 2,7–4,8 % der ursprünglichen Bildhöhe. Die
+Erkennung prüft die Lage, eine scharfe obere Kante, den dunklen
+Hintergrund und schriftähnliche helle Strukturen. Die Berechnung
+erfolgt lokal, ohne OCR oder Internet. Reine schwarze Bildbereiche
+werden nicht allein anhand ihrer Farbe oder Höhe entfernt.
+Weiße und transparente Außenränder werden weiterhin erkannt.
+Im Modus „Ganz“ bleibt die Seite vollständig sichtbar. Die ursprüngliche
+Comic-Datei wird niemals verändert. Bei uneindeutigen Seiten kann ein
+Balken stehen bleiben; ähnliche Bildinhalte können im Einzelfall mit
+einem Balken verwechselt werden.
+
+Seit v6: ZIP- und CBZ-Dateien von anderen Apps empfangen.
 
 - Android (unterstützte installierte PWA/WebAPK): Im Dateimanager oder
   einer anderen App eine ZIP-/CBZ-Datei auswählen, „Teilen“ antippen und
@@ -53,7 +67,7 @@ START UND INSTALLATION
 2. Stelle den Ordner auf einem HTTPS-fähigen statischen Webserver bereit.
    Alternativ zum lokalen Testen mit installiertem Python:
        python3 -m http.server 8000
-   Führe diesen Befehl IM entpackten Ordner ComicReader-v6 aus und öffne
+   Führe diesen Befehl IM entpackten Ordner ComicReader-v7.1 aus und öffne
    anschließend http://localhost:8000 im Browser.
 3. Öffne die App einmal online bzw. bei laufendem lokalen Server, damit
    der Service Worker die App-Dateien für den Offline-Betrieb speichert.
@@ -73,7 +87,7 @@ bleiben die CBZ- und ZIP-Dateien auf dem Gerät. Geteilte Archive werden
 vom aktiven Service Worker lokal in einem separaten, temporären Cache
 entgegengenommen, an den Reader übergeben und danach daraus gelöscht.
 Nicht abgeholte Übergaben werden nach einer Stunde bei der nächsten
-App-Navigation oder Übergabe bereinigt. Für das Teilen muss der v6-
+App-Navigation oder Übergabe bereinigt. Für das Teilen muss der v7.1-
 Service-Worker installiert und aktiv sein. Der statische Webserver
 sollte POST auf share-target ablehnen, falls kein Service Worker aktiv
 ist; ein Upload-Endpunkt ist nicht erforderlich.

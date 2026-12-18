@@ -2,7 +2,7 @@
 // Each deployment has its own versioned application-shell cache. Shared files
 // briefly use a separate inbox; archives selected normally are never cached.
 const CACHE_PREFIX='comic-reader-'+encodeURIComponent(self.registration.scope)+'-';
-const CACHE_NAME=CACHE_PREFIX+'v6';
+const CACHE_NAME=CACHE_PREFIX+'v7.1';
 const SHELL_FILES=[
   'index.html',
   'manifest.webmanifest',
@@ -78,7 +78,7 @@ self.addEventListener('fetch',event=>{
     event.waitUntil(pruneInbox().catch(()=>{}));
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE_NAME);
-      // Share tokens are local; serve the cached v6 shell for this launch.
+      // Share tokens are local; serve the cached v7.1 shell for this launch.
       if(url.searchParams.has('share')||url.searchParams.has('share-error')){
         const shell=await cache.match(INDEX);if(shell)return shell;
         return fetch(INDEX);

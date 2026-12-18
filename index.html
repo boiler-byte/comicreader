@@ -138,7 +138,7 @@ h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0
     <span class="reader-file" id="reader-name"></span>
     <div class="fit-toggle" role="group" aria-label="Bildgröße">
       <button id="mode-full" aria-pressed="true" title="Gesamtes Bild anzeigen">Ganz</button>
-      <button id="mode-crop" aria-pressed="false" title="Weiße Außenränder automatisch ausblenden">Randlos</button>
+      <button id="mode-crop" aria-pressed="false" title="Weiße Außenränder und erkannte schwarze Fußbalken ausblenden">Randlos</button>
     </div>
     <button class="fullscreen-toggle" id="fullscreen-toggle" type="button" aria-label="Vollbild einschalten" aria-pressed="false" title="Vollbild einschalten" hidden>⛶</button>
     <div class="reader-page-picker">
@@ -412,15 +412,97 @@ function getBorderBox(data,w,h){
   if(w-r===limitX&&colWhite(r-1,t,b))r=w;
   return {left:l,top:t,right:r,bottom:b};
 }
-function scanBorders(img){
-  const w=img.naturalWidth,h=img.naturalHeight,full={left:0,top:0,right:w,bottom:h};
+// A known footer can be 90/2345 (3.84%) or 64/2047 (3.13%)
+// of the ORIGINAL height. Use its visible edge within a tolerant range.
+const FOOTER_RATIO=90/2345;
+function findFooterStart(data,w,h,originalHeight,stripHeight){
+  // Detect a full-width dark band, with bright lettering and a clear upper
+  // boundary near the expected height. Never crop merely because of its size.
+  if(w<40||h<8)return null;
+  const scale=h/stripHeight,expected=originalHeight*FOOTER_RATIO*scale;
+  const minBand=Math.max(6,Math.floor(originalHeight*.027*scale));
+  const maxBand=Math.min(h-2,Math.ceil(originalHeight*.048*scale));
+  if(minBand>maxBand)return null;
+  const side=Math.max(2,Math.round(w*.035));
+  const dark=new Float64Array(h),left=new Float64Array(h),right=new Float64Array(h),light=new Float64Array(h);
+  for(let y=0;y<h;y++){
+    let blacks=0,l=0,r=0,lights=0;
+    for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      if(data[i+3]<230)continue;
+      const peak=Math.max(data[i],data[i+1],data[i+2]);
+      if(peak<=48){blacks++;if(x<side)l++;if(x>=w-side)r++}
+      else if(peak>=150)lights++;
+    }
+    dark[y]=blacks/w;left[y]=l/side;right[y]=r/side;light[y]=lights/w;
+  }
+  const average=(rows,a,b)=>{
+    let sum=0;for(let i=a;i<b;i++)sum+=rows[i];return sum/Math.max(1,b-a);
+  };
+  const windowSize=Math.max(2,Math.round(expected*.1));
+  let best=null,bestScore=-Infinity;
+  for(let band=minBand;band<=maxBand;band++){
+    const y=h-band;
+    if(y<windowSize||dark[y]<.72)continue;
+    const before=average(dark,y-windowSize,y);
+    const after=average(dark,y,y+windowSize);
+    const contrast=after-before,step=dark[y]-dark[y-1];
+    if(after<.74||contrast<.20||step<.12)continue;
+    // Favor the abrupt transition, not just the nominal 3.84% cut.
+    const score=contrast+.35*step-.03*Math.abs(band-expected)/windowSize;
+    if(score>bestScore){best=y;bestScore=score}
+  }
+  if(best===null)return null;
+  const band=h-best,padding=Math.max(1,Math.round(band*.08));
+  const black=average(dark,best,h),bright=average(light,best,h);
+  if(black<.72||average(left,best,h)<.86||average(right,best,h)<.86)return null;
+  if(bright<.002||bright>.26||average(dark,h-padding,h)<.83)return null;
+  // Look for distributed bright glyph-like shapes inside the black strip.
+  // This rejects plain black bars and tiny highlights in dark comic artwork.
+  const columns=new Uint8Array(w);
+  let minX=w,maxX=-1,luminousRows=0;
+  for(let y=best+padding;y<h-padding;y++){
+    if(light[y]>.008)luminousRows++;
+    for(let x=side;x<w-side;x++){
+      const i=(y*w+x)*4;
+      if(data[i+3]>=230&&Math.max(data[i],data[i+1],data[i+2])>=150){
+        columns[x]=1;minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+      }
+    }
+  }
+  let occupied=0,runs=0;
+  for(let x=side;x<w-side;x++)if(columns[x]){occupied++;if(!columns[x-1])runs++}
+  if(luminousRows<Math.max(2,band*.12)||occupied<w*.1||maxX-minX<w*.20||runs<3)return null;
+  return best;
+}
+function footerContentHeight(img){
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(w<40||h<150)return h;
   try{
-    const factor=Math.min(1,600/Math.max(w,h)),canvas=document.createElement('canvas');
-    const sw=canvas.width=Math.max(1,Math.round(w*factor)),sh=canvas.height=Math.max(1,Math.round(h*factor));
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,sw,sh);
+    // Sample only the bottom 6%, at near-original vertical resolution so the
+    // detected cut can be placed accurately without a large canvas.
+    const stripHeight=Math.ceil(h*.06),sourceY=h-stripHeight;
+    const canvas=document.createElement('canvas');
+    const sw=canvas.width=Math.min(w,960),sh=canvas.height=Math.min(stripHeight,512);
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,sourceY,w,stripHeight,0,0,sw,sh);
+    const start=findFooterStart(ctx.getImageData(0,0,sw,sh).data,sw,sh,h,stripHeight);
+    // Floor only when resampled: avoid leaving a thin black line.
+    return start===null?h:sourceY+Math.floor(start*stripHeight/sh);
+  }catch{return h}
+}
+function scanBorders(img){
+  const w=img.naturalWidth,h=img.naturalHeight,contentHeight=footerContentHeight(img);
+  const full={left:0,top:0,right:w,bottom:contentHeight};
+  try{
+    // Run the previous white/transparent border detection after removing the
+    // footer so white margins immediately above it are also cropped.
+    const factor=Math.min(1,600/Math.max(w,contentHeight)),canvas=document.createElement('canvas');
+    const sw=canvas.width=Math.max(1,Math.round(w*factor)),sh=canvas.height=Math.max(1,Math.round(contentHeight*factor));
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,contentHeight,0,0,sw,sh);
     const box=getBorderBox(ctx.getImageData(0,0,sw,sh).data,sw,sh);
     // Keep a fractional sample of safety when mapping back to full-size pixels.
-    return {left:Math.max(0,Math.floor((box.left-.35)*w/sw)),top:Math.max(0,Math.floor((box.top-.35)*h/sh)),right:Math.min(w,Math.ceil((box.right+.35)*w/sw)),bottom:Math.min(h,Math.ceil((box.bottom+.35)*h/sh))};
+    return {left:Math.max(0,Math.floor((box.left-.35)*w/sw)),top:Math.max(0,Math.floor((box.top-.35)*contentHeight/sh)),right:Math.min(w,Math.ceil((box.right+.35)*w/sw)),bottom:Math.min(contentHeight,Math.ceil((box.bottom+.35)*contentHeight/sh))};
   }catch{return full}
 }
 function validIndex(index){return comic&&index>=0&&index<comic.entries.length}
