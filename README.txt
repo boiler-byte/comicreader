@@ -1,8 +1,50 @@
-Comic Reader – v3
+Comic Reader – v6
 =================
 
-Neu: Installierbare Progressive Web App (PWA) mit Offline-App-Shell und
-maximal 50 Einträgen in der lokalen Comic-Historie.
+Neu in v6: ZIP- und CBZ-Dateien von anderen Apps empfangen.
+
+- Android (unterstützte installierte PWA/WebAPK): Im Dateimanager oder
+  einer anderen App eine ZIP-/CBZ-Datei auswählen, „Teilen“ antippen und
+  „Comic Reader“ auswählen. Die Seitenliste öffnet sich ohne erneute
+  Dateiauswahl.
+- Unterstützte Desktop-Browser (Chromium): „Öffnen mit“ > Comic Reader.
+  Der Browser kann beim ersten Öffnen nach der Berechtigung fragen.
+- Eine Datei pro Übergabe; bei mehreren wird die erste passende
+  ZIP-/CBZ-Datei geöffnet. Die normale Dateiauswahl bleibt verfügbar.
+
+Die Unterstützung der Dateizuordnung und des Teilen-Menüs hängt von
+Betriebssystem, Browser und der Installation ab. Auf iPad/iPhone steht
+die Übergabe an eine PWA unter Umständen nicht zur Verfügung.
+Aktualisiere zuerst die App online, schließe sie und öffne sie erneut.
+Falls die Dateizuordnung nicht erscheint, installiere die PWA erneut
+(ohne Website-Daten zu löschen).
+
+Seit v5:
+- In der Bild-Ansicht die Seitenzahl oben rechts antippen. Die Auswahl
+  zeigt alle Seiten mit Dateinamen und springt direkt zur gewählten Seite.
+- Der Weiterlesen-Button ist größer. Die Liste markiert alle Seiten bis
+  zum letzten Lesestand blau und hebt die zuletzt gelesene Seite hervor.
+- Die installierte App fordert Vollbild an. Wenn der Browser die
+  Fullscreen-API unterstützt, steht zusätzlich ein Vollbild-Button (⛶)
+  in der Bild-Ansicht zur Verfügung.
+
+Die Systemleiste mit Uhrzeit und Akkustand kann nur ausgeblendet werden,
+wenn das Betriebssystem bzw. der Browser dies für Web-Apps zulässt.
+Auf iPads kann die Statusleiste trotz Vollbild-Einstellung sichtbar bleiben.
+Bei einer bereits installierten PWA kann es nötig sein, die App nach dem
+Update vollständig zu schließen und erneut zu öffnen. Falls das Manifest
+noch nicht übernommen wurde, kann eine Neuinstallation erforderlich sein.
+Achtung: Nicht die Website-Daten löschen, da dabei der Lesestand verloren
+gehen kann. Für Updates möglichst dieselbe Webadresse verwenden.
+
+Seit v4: Blättern auch bei vergrößerter Seite. Scrolle das Bild bis
+zum linken oder rechten Rand. Eine neue horizontale Wischgeste nach
+außen blättert zur vorherigen bzw. nächsten Seite. Wischen zurück ins
+Bild oder nach oben/unten verschiebt das Bild wie gewohnt. Beim
+Seitenwechsel wird der Zoom wie bisher zurückgesetzt.
+
+Die installierbare Progressive Web App (PWA) mit Offline-App-Shell und
+maximal 50 Einträgen in der lokalen Comic-Historie bleibt erhalten.
 
 START UND INSTALLATION
 
@@ -11,7 +53,7 @@ START UND INSTALLATION
 2. Stelle den Ordner auf einem HTTPS-fähigen statischen Webserver bereit.
    Alternativ zum lokalen Testen mit installiertem Python:
        python3 -m http.server 8000
-   Führe diesen Befehl IM entpackten Ordner ComicReader-v3 aus und öffne
+   Führe diesen Befehl IM entpackten Ordner ComicReader-v6 aus und öffne
    anschließend http://localhost:8000 im Browser.
 3. Öffne die App einmal online bzw. bei laufendem lokalen Server, damit
    der Service Worker die App-Dateien für den Offline-Betrieb speichert.
@@ -26,8 +68,15 @@ erforderlich (localhost ist eine Entwicklungs-Ausnahme).
 
 OFFLINE UND DATEN
 
-Die App-Dateien werden im Browser-Cache gespeichert. Die CBZ- und
-ZIP-Dateien bleiben auf dem Gerät und werden nicht hochgeladen.
+Die App-Dateien werden im Browser-Cache gespeichert. Im Normalbetrieb
+bleiben die CBZ- und ZIP-Dateien auf dem Gerät. Geteilte Archive werden
+vom aktiven Service Worker lokal in einem separaten, temporären Cache
+entgegengenommen, an den Reader übergeben und danach daraus gelöscht.
+Nicht abgeholte Übergaben werden nach einer Stunde bei der nächsten
+App-Navigation oder Übergabe bereinigt. Für das Teilen muss der v6-
+Service-Worker installiert und aktiv sein. Der statische Webserver
+sollte POST auf share-target ablehnen, falls kein Service Worker aktiv
+ist; ein Upload-Endpunkt ist nicht erforderlich.
 Nach einem Neustart wählst du die gewünschte Comic-Datei erneut aus;
 der letzte Lesestand wird anhand des gespeicherten Hashs erkannt.
 

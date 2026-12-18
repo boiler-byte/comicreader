@@ -15,7 +15,7 @@
 :root{color-scheme:dark;--bg:#101113;--panel:#181a1d;--edge:#2b2e33;--text:#f4f4f5;--dim:#a1a1aa;--accent:#d9e3f0;--header:64px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);min-height:100dvh}
-button,input{font:inherit}
+button,input,select{font:inherit}
 button{color:inherit;cursor:pointer;background:none;border:0}
 button:focus-visible{outline:2px solid #aebfe0;outline-offset:3px}
 button:disabled{opacity:.26;cursor:default}
@@ -44,11 +44,16 @@ h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0
 .list-heading{display:flex;align-items:start;gap:12px;justify-content:space-between;margin-bottom:24px}
 .list-heading h1{font-size:clamp(21px,4.5vw,27px);overflow-wrap:anywhere;margin-bottom:7px}
 .list-heading p{color:var(--dim);font-size:13px;margin:0}
-.resume{font-size:12px;padding:9px 11px;flex-shrink:0;align-self:center}
+.resume{font-size:16px;font-weight:650;min-height:48px;padding:12px 19px;flex-shrink:0;align-self:center;background:var(--accent);color:#15171a;border-color:transparent}
+.resume:hover{background:#f1f5fa}
 .page-list{border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--panel)}
 .page-row{width:100%;display:flex;align-items:center;text-align:left;gap:15px;padding:11px 15px;border-bottom:1px solid var(--edge)}
 .page-row:last-child{border-bottom:0}
 .page-row:hover,.page-row:focus-visible{background:#22252a}
+.page-row.is-read{background:#202d38;box-shadow:inset 4px 0 #7097b4}
+.page-row.is-read:hover,.page-row.is-read:focus-visible{background:#2b3c4a}
+.page-row.is-last-read{background:#2b3c4a;box-shadow:inset 4px 0 #b9d8f1}
+.page-row.is-last-read .page-num{color:#c4ddf2;font-weight:600}
 .thumb{height:83px;width:64px;flex:0 0 64px;border-radius:5px;background:#25282d;display:grid;place-items:center;overflow:hidden;color:#888b94;font-size:20px;position:relative}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .page-description{min-width:0;flex:1}
@@ -62,7 +67,15 @@ h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0
 .back{display:flex;gap:8px;align-items:center;font-size:14px;padding:9px 6px;border-radius:6px;white-space:nowrap}
 .back:hover{background:#24272b}
 .reader-file{flex:1;min-width:0;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-page-picker{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:40px;padding:0 10px;border:1px solid #44474d;border-radius:8px;background:#24262a;white-space:nowrap;cursor:pointer}
+.reader-page-picker:hover{background:#32363b}
+.reader-page-picker:focus-within{outline:2px solid #aebfe0;outline-offset:2px}
 .reader-count{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reader-page-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.page-picker-chevron{color:var(--dim);font-size:12px}
+.fullscreen-toggle{font-size:23px;flex:none;min-width:40px;min-height:40px;padding:0;border:1px solid #44474d;border-radius:8px;background:#24262a;line-height:1}
+.fullscreen-toggle:hover{background:#32363b}
+.fullscreen-toggle[aria-pressed="true"]{background:#41454d}
 .reader-area{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;overscroll-behavior:contain}
 .reader-area{cursor:grab}
 .reader-area:active{cursor:grabbing}
@@ -76,7 +89,7 @@ h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0
 .fit-toggle button[aria-pressed="true"]{color:var(--text);background:#41454d}
 .fit-toggle button:hover{color:var(--text)}
 #reader.ui-hidden .reader-header,#reader.ui-hidden .reader-footer,#reader.ui-hidden .arrow{display:none!important}
-@media(max-width:480px){.reader-header{gap:7px;padding:0 10px}.back span{display:none}.reader-file{min-width:0}.fit-toggle button{padding:7px 8px}.reader-count{font-size:12px}}
+@media(max-width:480px){.reader-header{gap:7px;padding:0 10px}.back span{display:none}.reader-file{min-width:0}.fit-toggle button{padding:7px 8px}.reader-count{font-size:12px}.reader-page-picker{padding:0 7px;gap:4px}.fullscreen-toggle{min-width:34px}}
 @media(prefers-reduced-motion:reduce){.reader-slide.gather{transition-duration:0ms}}
 .reader-notice{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);padding:30px;text-align:center;pointer-events:none}
 .arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:48px;height:58px;border:1px solid #44474d;border-radius:10px;background:#15171ac9;font-size:32px;font-weight:300;display:none;align-items:center;justify-content:center;touch-action:manipulation}
@@ -87,7 +100,7 @@ h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0
 .progress{height:100%;width:0;background:#b9c9df;transition:width .15s}
 #drop-overlay{position:fixed;inset:12px;z-index:50;display:grid;place-items:center;border:2px dashed #c3d4eb;border-radius:18px;background:#131821ed;pointer-events:none;font-size:21px;font-weight:650}
 #list-status{margin:0 0 16px}
-@media (max-width:480px){:root{--header:58px}.app-header{gap:9px}.welcome-card{padding:35px 20px}.page-row{padding:10px 12px;gap:11px}.thumb{width:55px;flex-basis:55px;height:72px}#pages{padding:24px 12px 35px}.list-heading{gap:8px}.resume{max-width:128px;white-space:normal}.reader-file{font-size:12px}}
+@media (max-width:480px){:root{--header:58px}.app-header{gap:9px}.welcome-card{padding:35px 20px}.page-row{padding:10px 12px;gap:11px}.thumb{width:55px;flex-basis:55px;height:72px}#pages{padding:24px 12px 35px}.list-heading{gap:8px}.resume{max-width:155px;padding:12px 14px;white-space:normal}.reader-file{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -97,7 +110,7 @@ h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0
   <div class="header-spacer"></div>
   <button class="quiet-button" id="new-file" hidden>Andere Datei</button>
 </header>
-<input type="file" id="file-input" accept=".cbz,.zip,application/zip,application/x-cbz" hidden>
+<input type="file" id="file-input" accept=".cbz,.zip,application/zip,application/x-zip-compressed,application/x-zip,application/vnd.comicbook+zip,application/x-cbz" hidden>
 <main id="welcome">
   <section class="welcome-card" aria-labelledby="welcome-title">
     <div class="upload-icon" aria-hidden="true">↑</div>
@@ -127,7 +140,12 @@ h1{font-size:clamp(23px,5vw,29px);letter-spacing:-.9px;line-height:1.18;margin:0
       <button id="mode-full" aria-pressed="true" title="Gesamtes Bild anzeigen">Ganz</button>
       <button id="mode-crop" aria-pressed="false" title="Weiße Außenränder automatisch ausblenden">Randlos</button>
     </div>
-    <span class="reader-count" id="reader-count" aria-live="polite"></span>
+    <button class="fullscreen-toggle" id="fullscreen-toggle" type="button" aria-label="Vollbild einschalten" aria-pressed="false" title="Vollbild einschalten" hidden>⛶</button>
+    <div class="reader-page-picker">
+      <span class="reader-count" id="reader-count" aria-live="polite"></span>
+      <span class="page-picker-chevron" aria-hidden="true">▾</span>
+      <select id="reader-page-select" aria-label="Seite auswählen"></select>
+    </div>
   </header>
   <div class="reader-area" id="reader-area">
     <div class="slide-track" id="slide-track"></div>
@@ -272,6 +290,14 @@ storage(); // Trim existing history immediately, even before a comic is opened.
 function updateResume(){
   const item=$('resume');item.hidden=!(comic&&comic.last>=0);if(!item.hidden)item.textContent='Weiterlesen · '+(comic.last+1);
 }
+function markReadRow(row){
+  const index=Number(row.dataset.index),last=comic?.last??-1,here=index===last;
+  row.classList.toggle('is-read',index<=last);
+  row.classList.toggle('is-last-read',here);
+  row.querySelector('.page-num').textContent='Seite '+(index+1)+(here?' · Zuletzt gelesen':'');
+  if(here)row.setAttribute('aria-current','page');else row.removeAttribute('aria-current');
+}
+function updateReadRows(){for(const row of list.children)markReadRow(row)}
 function clearThumb(el){if(el._url){URL.revokeObjectURL(el._url);el._url=null}el.replaceChildren();el.textContent='·'}
 function stopThumbs(clear=false){thumbPaused=true;thumbEpoch++;thumbQueue=[];if(thumbObserver)thumbObserver.disconnect();for(const el of list.querySelectorAll('.thumb')){el._near=false;el._queued=false;if(el._controller)el._controller.abort();if(clear)clearThumb(el)}}
 function startThumbs(){
@@ -318,7 +344,7 @@ function addBatch(){
     const name=document.createElement('span');name.className='page-name';name.textContent=entry.name;
     const number=document.createElement('span');number.className='page-num';number.textContent='Seite '+(i+1);
     const arrow=document.createElement('span');arrow.className='page-chevron';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
-    desc.append(name,number);row.append(thumb,desc,arrow);frag.append(row);
+    desc.append(name,number);row.append(thumb,desc,arrow);markReadRow(row);frag.append(row);
   }
   list.append(frag);rendered=end;$('list-footer').textContent=rendered+' von '+comic.entries.length+' Seiten';
   if(!thumbPaused&&thumbObserver)for(const el of newThumbs)thumbObserver.observe(el);
@@ -342,7 +368,7 @@ async function openFile(file){
     stopThumbs(true);sentinelObserver?.disconnect();list.replaceChildren();rendered=0;
     const remembered=storage().comics.find(c=>c.hash===result.hash);
     comic={file,entries:result.entries,hash:result.hash,name:file.name.replace(/\.(cbz|zip)$/i,''),last:result.entries.findIndex(e=>e.name===remembered?.last_page)};
-    $('comic-name').textContent=comic.name;$('page-total').textContent=comic.entries.length+' '+(comic.entries.length===1?'Seite':'Seiten');
+    buildPagePicker();$('comic-name').textContent=comic.name;$('page-total').textContent=comic.entries.length+' '+(comic.entries.length===1?'Seite':'Seiten');
     welcome.hidden=true;pages.hidden=false;$('new-file').hidden=false;
     status($('list-status'));status($('welcome-status'));saveProgress(-1);
     window.scrollTo(0,0);startThumbs();addBatch();startSentinel();
@@ -460,9 +486,12 @@ function positionSlide(slide,offset,animate){
   slide.el.style.transform='translate3d('+((slide.index-current)*area.clientWidth+offset)+'px,0,0)';
 }
 function setPositions(offset,animate=false){for(const slide of slides.values())positionSlide(slide,offset,animate)}
+function panLimits(slide){
+  return {maxX:Math.max(0,(slide.width*zoom-area.clientWidth)/2),maxY:Math.max(0,(slide.height*zoom-area.clientHeight)/2)};
+}
 function applyTransform(){
   const slide=activeSlide();if(!slide||slide.state!=='ready')return;
-  const maxX=Math.max(0,(slide.width*zoom-area.clientWidth)/2),maxY=Math.max(0,(slide.height*zoom-area.clientHeight)/2);
+  const {maxX,maxY}=panLimits(slide);
   tx=Math.max(-maxX,Math.min(maxX,tx));ty=Math.max(-maxY,Math.min(maxY,ty));
   slide.frame.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+zoom+')';
 }
@@ -480,9 +509,23 @@ function setUI(hidden){
   layoutAll();
 }
 function toggleUI(){setUI(!uiHidden)}
+const pageSelect=$('reader-page-select');
+function buildPagePicker(){
+  const fragment=document.createDocumentFragment();
+  for(let i=0;i<comic.entries.length;i++){
+    const option=document.createElement('option');
+    option.value=String(i);option.textContent=(i+1)+' · '+comic.entries[i].name;
+    fragment.append(option);
+  }
+  pageSelect.replaceChildren(fragment);
+}
+pageSelect.addEventListener('change',()=>{
+  const index=Number(pageSelect.value);
+  if(!reader.hidden&&validIndex(index)&&index!==current){cancelAnimation();activatePage(index)}
+});
 function updateReaderInfo(){
   const entry=comic.entries[current];$('reader-name').textContent=entry.name;
-  $('reader-count').textContent=(current+1)+' / '+comic.entries.length;
+  $('reader-count').textContent=(current+1)+' / '+comic.entries.length;pageSelect.value=String(current);
   $('previous').disabled=current===0;$('next').disabled=current===comic.entries.length-1;
   $('progress').style.width=((current+1)/comic.entries.length*100)+'%';
   for(const s of slides.values())s.el.setAttribute('aria-hidden',String(s.index!==current));
@@ -540,7 +583,7 @@ function closeReader(){
   if(reader.hidden)return;
   cancelAnimation();preloadToken++;clearGestures();
   for(const slide of [...slides.values()])discardSlide(slide);
-  reader.hidden=true;uiHidden=false;reader.classList.remove('ui-hidden');
+  reader.hidden=true;uiHidden=false;reader.classList.remove('ui-hidden');updateReadRows();
   document.body.style.overflow='';pages.inert=false;$('app-header').inert=false;window.scrollTo(0,listScroll);startThumbs();startSentinel();
   const row=list.querySelector('.page-row[data-index="'+current+'"]');if(row)row.focus({preventScroll:true});
   current=-1;
@@ -548,7 +591,7 @@ function closeReader(){
 list.addEventListener('click',e=>{const row=e.target.closest('.page-row');if(row)viewPage(Number(row.dataset.index))});
 $('resume').onclick=()=>viewPage(comic.last);$('back').onclick=closeReader;$('previous').onclick=()=>viewPage(current-1);$('next').onclick=()=>viewPage(current+1);
 document.addEventListener('keydown',e=>{
-  if(reader.hidden)return;
+  if(reader.hidden||e.target===pageSelect)return;
   if(e.key==='Escape'){e.preventDefault();closeReader()}
   else if(e.key==='ArrowLeft'){e.preventDefault();viewPage(current-1)}
   else if(e.key==='ArrowRight'){e.preventDefault();viewPage(current+1)}
@@ -568,7 +611,15 @@ function gestureStart(){
     hadPinch=true;dragOffset=0;setPositions(0,false);
     const c=centerOf(points[0],points[1]);gesture={type:'pinch',distance:Math.max(1,distance(points[0],points[1])),center:c,zoom,tx,ty};
   }else if(points.length===1){
-    gesture={type:'one',start:{...points[0]},tx,ty,panning:zoom>1.01,axis:null,time:performance.now(),moved:false};
+    const slide=activeSlide(),panning=zoom>1.01;
+    const maxX=slide?.state==='ready'?panLimits(slide).maxX:0;
+    // Only a NEW gesture starting at an edge may turn a zoomed page.
+    // Positive tx shows the left edge, negative tx the right edge.
+    const edgeTolerance=1;
+    gesture={type:'one',start:{...points[0]},tx,ty,panning,axis:null,time:performance.now(),moved:false,
+      edgeLeft:panning&&!hadPinch&&slide?.state==='ready'&&tx>=maxX-edgeTolerance,
+      edgeRight:panning&&!hadPinch&&slide?.state==='ready'&&tx<=-maxX+edgeTolerance,
+      edgeDirection:0};
   }
 }
 area.addEventListener('pointerdown',e=>{
@@ -588,14 +639,22 @@ area.addEventListener('pointermove',e=>{
   }else if(pts.length===1&&gesture.type==='one'){
     const dx=pts[0].x-gesture.start.x,dy=pts[0].y-gesture.start.y;
     if(Math.hypot(dx,dy)>6)gesture.moved=true;
-    if(gesture.panning){tx=gesture.tx+dx;ty=gesture.ty+dy;applyTransform()}
-    else if(!hadPinch){
-      if(!gesture.axis&&gesture.moved)gesture.axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
-      if(gesture.axis==='x'){
-        const target=current+(dx<0?1:-1),available=validIndex(target),width=area.clientWidth;
-        if(available)loadSlide(createSlide(target));
-        dragOffset=Math.max(-width,Math.min(width,available?dx:dx*.18));setPositions(dragOffset,false);
+    if(!gesture.axis&&gesture.moved){
+      gesture.axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+      if(gesture.panning&&gesture.axis==='x'&&!hadPinch&&
+        ((dx>0&&gesture.edgeLeft)||(dx<0&&gesture.edgeRight))){
+        gesture.panning=false;
+        gesture.edgeDirection=Math.sign(dx);
+        tx=gesture.tx;ty=gesture.ty;applyTransform();
       }
+    }
+    if(gesture.panning){tx=gesture.tx+dx;ty=gesture.ty+dy;applyTransform()}
+    else if(!hadPinch&&gesture.axis==='x'){
+      // An edge swipe cannot turn in the opposite direction if reversed.
+      const offset=gesture.edgeDirection&&Math.sign(dx)!==gesture.edgeDirection?0:dx;
+      const target=current+(offset<0?1:-1),available=validIndex(target),width=area.clientWidth;
+      if(offset&&available)loadSlide(createSlide(target));
+      dragOffset=Math.max(-width,Math.min(width,available?offset:offset*.18));setPositions(dragOffset,false);
     }
   }
   e.preventDefault();
@@ -613,7 +672,7 @@ function pointerEnd(e,cancel=false){
     const threshold=Math.min(115,Math.max(45,area.clientWidth*.17)),elapsed=Math.max(1,performance.now()-g.time);
     const commit=(Math.abs(dx)>=threshold||(Math.abs(dx)>30&&Math.abs(dx)/elapsed>.45))&&Math.abs(dx)>Math.abs(dy)*1.1;
     const target=current+(dx<0?1:-1);
-    if(commit&&validIndex(target)){animatePage(target);return}
+    if(commit&&(!g.edgeDirection||Math.sign(dx)===g.edgeDirection)&&validIndex(target)){animatePage(target);return}
   }
   if(Math.abs(dragOffset)>.5)animatePage(current);
   else{dragOffset=0;setPositions(0,false)}
@@ -628,6 +687,84 @@ area.addEventListener('wheel',e=>{
   zoomAt(zoom*Math.exp(-dy*.0025),p.x,p.y);
 },{passive:false});
 window.addEventListener('resize',()=>{if(!reader.hidden){if(animating)cancelAnimation();clearGestures();dragOffset=0;layoutAll()}});
+// The installed PWA requests fullscreen in its manifest. This button also
+// provides an explicit, user-activated fallback for browsers supporting the API.
+const fullscreenButton=$('fullscreen-toggle');
+const manifestFullscreen=window.matchMedia('(display-mode: fullscreen)');
+const root=document.documentElement;
+function fullscreenActive(){return Boolean(document.fullscreenElement||document.webkitFullscreenElement)}
+function updateFullscreenButton(){
+  const active=fullscreenActive();
+  const supported=Boolean((document.fullscreenEnabled&&root.requestFullscreen)||(document.webkitFullscreenEnabled&&root.webkitRequestFullscreen));
+  fullscreenButton.hidden=!active&&(!supported||manifestFullscreen.matches);
+  fullscreenButton.setAttribute('aria-pressed',String(active));
+  const label=active?'Vollbild verlassen':'Vollbild einschalten';
+  fullscreenButton.setAttribute('aria-label',label);fullscreenButton.title=label;
+}
+fullscreenButton.onclick=async()=>{
+  try{
+    if(fullscreenActive()){
+      if(document.exitFullscreen)await document.exitFullscreen();
+      else await document.webkitExitFullscreen();
+    }else if(document.fullscreenEnabled&&root.requestFullscreen)await root.requestFullscreen();
+    else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen();
+  }catch{window.alert('Vollbild ist auf diesem Gerät oder in diesem Browser nicht verfügbar.')}
+  updateFullscreenButton();
+};
+document.addEventListener('fullscreenchange',updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange',updateFullscreenButton);
+manifestFullscreen.addEventListener?.('change',updateFullscreenButton);
+updateFullscreenButton();
+// External file launches: desktop file association and mobile OS share target.
+function reportExternalError(message){
+  status(comic?$('list-status'):$('welcome-status'),message,true);
+}
+function externalComicFile(file){
+  if(/\.(zip|cbz)$/i.test(file.name))return file;
+  const type=file.type.toLowerCase();
+  if(!['application/zip','application/x-zip-compressed','application/x-zip','application/vnd.comicbook+zip','application/x-cbz'].includes(type))return null;
+  const ext=/cbz|comicbook/.test(type)?'.cbz':'.zip';
+  return new File([file],(file.name||'Comic')+ext,{type:file.type,lastModified:file.lastModified});
+}
+if(window.launchQueue&&typeof window.launchQueue.setConsumer==='function'){
+  window.launchQueue.setConsumer(async params=>{
+    if(!params.files?.length)return;
+    for(const handle of params.files){
+      try{
+        const file=externalComicFile(await handle.getFile());
+        if(file){await openFile(file);return}
+      }catch{/* Try another supplied handle, if available. */}
+    }
+    reportExternalError('Die übergebene ZIP- oder CBZ-Datei konnte nicht geöffnet werden.');
+  });
+}
+async function consumeSharedArchive(){
+  const url=new URL(location.href),id=url.searchParams.get('share'),error=url.searchParams.get('share-error');
+  if(id===null&&error===null)return;
+  try{
+    if(error!==null)throw new Error(error==='type'?'Es wurde keine ZIP- oder CBZ-Datei übergeben.':'Die geteilte Datei konnte nicht übernommen werden. Bitte erneut teilen.');
+    if(!/^[0-9a-z]+-[0-9a-f-]{36}$/.test(id))throw new Error('Ungültige Datei-Übergabe.');
+    const scope=new URL('./',url),cache=await caches.open('comic-reader-inbox-'+encodeURIComponent(scope.href));
+    const key=new URL('share-inbox/'+id,scope).href;
+    let file;
+    try{
+      const response=await cache.match(key);
+      if(!response)throw new Error('Die geteilte Datei ist nicht mehr verfügbar. Bitte erneut teilen.');
+      const name=decodeURIComponent(response.headers.get('X-Comic-Name')||'Comic.zip');
+      const blob=await response.blob();
+      file=new File([blob],name,{type:blob.type});
+    }finally{
+      // The archive is kept only long enough to hand it to the local reader.
+      await cache.delete(key).catch(()=>{});
+    }
+    await openFile(file);
+  }catch(error){reportExternalError(error.message||'Die geteilte Datei konnte nicht geöffnet werden.')}
+  finally{
+    url.searchParams.delete('share');url.searchParams.delete('share-error');
+    history.replaceState(history.state,'',url.href);
+  }
+}
+consumeSharedArchive();
 // PWA installation is optional. The reader also works directly as an HTML file.
 let installPrompt=null;
 const installButton=$('install-app');
